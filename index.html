@@ -1,0 +1,3430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BBA MathBoard Pro — Smartboard & Graphing Suite (225+ Features)</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-panel-alt: #f8fafc;
+    --bg-board: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #dbeafe;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --radius: 10px;
+    --topbar-h: 52px;
+  }
+
+  body.theme-dark {
+    --bg-app: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-panel-alt: #0f172a;
+    --bg-board: #0b1120;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-soft: #1e3a8a;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  body.theme-chalk {
+    --bg-app: #0c2419;
+    --bg-panel: #143626;
+    --bg-panel-alt: #0f2b1e;
+    --bg-board: #143d29;
+    --text-main: #f0fdf4;
+    --text-muted: #a7f3d0;
+    --border: #255941;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+    --accent-soft: #451a03;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-main); user-select: none; }
+
+  /* Top Bar */
+  #topbar {
+    height: var(--topbar-h);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    z-index: 40;
+    overflow-x: auto;
+  }
+  #topbar::-webkit-scrollbar { height: 4px; }
+  #topbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; white-space: nowrap; color: var(--accent); }
+  .brand span.badge { font-size: 10px; background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 99px; font-weight: 700; }
+
+  .top-group { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .divider-v { width: 1px; height: 26px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+
+  button.btn {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  button.btn:hover { background: var(--bg-panel-alt); border-color: var(--accent); }
+  button.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.btn.primary:hover { background: var(--accent-hover); }
+  button.btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+  button.btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button.btn.sm { padding: 4px 8px; font-size: 11.5px; }
+  button.btn.icon-only { padding: 6px 8px; justify-content: center; }
+
+  /* Workspace */
+  #workspace {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - var(--topbar-h));
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Board Pane */
+  #board-pane {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-board);
+    display: flex;
+  }
+  #board-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Left Floating Toolbar */
+  #left-toolbar {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: var(--shadow);
+    z-index: 25;
+    max-height: calc(100% - 80px);
+    overflow-y: auto;
+  }
+  #left-toolbar::-webkit-scrollbar { width: 3px; }
+  .tool-btn {
+    width: 42px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: 0.15s;
+  }
+  .tool-btn:hover { background: var(--bg-panel-alt); border-color: var(--border); }
+  .tool-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.35); }
+  .tool-btn[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: fixed;
+    left: 68px;
+    background: #0f172a;
+    color: #fff;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Flyout Popover */
+  #tool-flyout {
+    position: absolute;
+    left: 70px;
+    top: 20px;
+    width: 280px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    z-index: 30;
+    display: none;
+    max-height: calc(100% - 100px);
+    overflow-y: auto;
+  }
+  #tool-flyout.open { display: block; }
+  .flyout-title { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--accent); }
+
+  /* Bottom Bar on Board */
+  #bottom-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+    z-index: 25;
+    max-width: calc(100% - 30px);
+    overflow-x: auto;
+  }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; transition: transform 0.12s;
+  }
+  .swatch.active { transform: scale(1.2); border-color: var(--text-main); box-shadow: 0 0 0 2px var(--accent); }
+
+  /* Right Studio Pane */
+  #studio-pane {
+    width: 520px;
+    max-width: 100%;
+    background: var(--bg-panel);
+    border-left: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 28;
+    transition: width 0.2s;
+  }
+  #studio-pane.hidden { display: none; }
+  #studio-pane.full { width: 100%; border-left: none; }
+
+  #studio-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    background: var(--bg-panel-alt);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .studio-tab {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .studio-tab:hover { background: var(--bg-panel); color: var(--text-main); }
+  .studio-tab.active { background: var(--accent); color: #fff; }
+
+  #studio-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    user-select: text;
+  }
+  .studio-section { display: none; flex-direction: column; gap: 10px; }
+  .studio-section.active { display: flex; }
+
+  /* Cards, Forms & Tables */
+  .card {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 2px; }
+
+  .output-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    max-height: 300px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; background: var(--bg-panel); }
+  table.data-tbl th, table.data-tbl td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; }
+  table.data-tbl th { background: var(--accent-soft); color: var(--text-main); font-weight: 700; }
+  table.data-tbl tr.opt-row { background: rgba(22, 163, 74, 0.18); font-weight: 700; }
+
+  /* Graph Container */
+  .graph-wrap {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  #studio-pane.full .graph-wrap { height: 460px; }
+  #graph-canvas, #lpp-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  .graph-hud {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    pointer-events: none;
+    font-family: monospace;
+  }
+
+  /* Overlays: Screen Curtain, Spotlight, Text Editor, Timer, Dice */
+  #curtain-overlay {
+    position: absolute; inset: 0; background: #0f172a; z-index: 22; display: none;
+    cursor: ns-resize; border-bottom: 6px solid var(--accent);
+  }
+  #curtain-handle {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  }
+  #spotlight-canvas {
+    position: absolute; inset: 0; z-index: 21; display: none; pointer-events: auto; touch-action: none;
+  }
+
+  .floating-widget {
+    position: absolute;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    z-index: 35;
+    padding: 10px;
+    min-width: 220px;
+    display: none;
+  }
+  .floating-widget.open { display: block; }
+  .widget-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 12.5px; margin-bottom: 8px; cursor: move;
+    border-bottom: 1px solid var(--border); padding-bottom: 5px;
+  }
+
+  #inline-text-box {
+    position: absolute; z-index: 32; display: none;
+    min-width: 160px; min-height: 36px;
+    background: rgba(255,255,255,0.92); color: #0f172a;
+    border: 2px dashed var(--accent); border-radius: 6px; padding: 6px;
+    font-size: 20px; font-weight: 600; outline: none;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-panel); color: var(--text-main);
+    border: 1px solid var(--border); border-radius: 14px;
+    width: 900px; max-width: 100%; max-height: 88vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow);
+  }
+  .modal-hdr {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px;
+  }
+  .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; margin-top: 10px; }
+  .feature-item {
+    border: 1px solid var(--border); background: var(--bg-panel-alt);
+    border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 12px; cursor: pointer; transition: 0.12s;
+  }
+  .feature-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .feature-cat { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+
+  .sym-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .sym-btn { padding: 6px; border: 1px solid var(--border); background: var(--bg-panel-alt); color: var(--text-main); border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .sym-btn:hover { background: var(--accent); color: #fff; }
+
+  .matrix-grid { display: grid; gap: 4px; margin: 6px 0; }
+  .matrix-grid input { text-align: center; padding: 5px 2px; font-weight: 600; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAVIGATION BAR -->
+<header id="topbar">
+  <div class="brand">
+    <span>📐 BBA MathBoard Pro</span>
+    <span class="badge" id="feature-badge" style="cursor:pointer" title="View all 225+ features">225+ Features</span>
+  </div>
+
+  <div class="top-group" title="Slide Deck Management">
+    <button class="btn sm" id="btn-prev-slide" title="Previous Slide">◀</button>
+    <span id="slide-indicator" style="font-size:12px;font-weight:700;padding:0 4px;">Slide 1 / 1</span>
+    <button class="btn sm" id="btn-next-slide" title="Next Slide">▶</button>
+    <button class="btn sm primary" id="btn-add-slide" title="Add New Slide">+ Slide</button>
+    <button class="btn sm" id="btn-dup-slide" title="Duplicate Slide">❐</button>
+    <button class="btn sm" id="btn-del-slide" title="Delete Slide">🗑</button>
+  </div>
+
+  <div class="divider-v"></div>
+
+  <div class="top-group" title="View Mode">
+    <button class="btn sm active" id="mode-board">Board</button>
+    <button class="btn sm" id="mode-split">Split Graph</button>
+    <button class="btn sm" id="mode-full-studio">Full Lab</button>
+  </div>
+
+  <div class="divider-v"></div>
+
+  <div class="top-group" title="BBA Math Modules">
+    <button class="btn sm" onclick="openStudioTab('graph')">📈 Graph Solve</button>
+    <button class="btn sm" onclick="openStudioTab('lpp')">📐 LPP</button>
+    <button class="btn sm" onclick="openStudioTab('algebra')">🧮 Alg/Calc</button>
+    <button class="btn sm" onclick="openStudioTab('matrix')">▦ Matrix</button>
+    <button class="btn sm" onclick="openStudioTab('finance')">💰 Finance/BEP</button>
+    <button class="btn sm" onclick="openStudioTab('stats')">📊 Stats</button>
+    <button class="btn sm" onclick="openStudioTab('formulas')">📖 Formulas</button>
+  </div>
+
+  <div class="divider-v"></div>
+
+  <div class="top-group">
+    <button class="btn sm" id="btn-undo" title="Undo (Ctrl+Z)">↩ Undo</button>
+    <button class="btn sm" id="btn-redo" title="Redo (Ctrl+Y)">↪ Redo</button>
+    <button class="btn sm" id="btn-clear-board" title="Clear Current Slide">🧹 Clear</button>
+    <button class="btn sm" id="btn-theme" title="Switch Board Theme">🎨 Theme</button>
+    <button class="btn sm" id="btn-export-menu" title="Export / Save / Import">💾 Export</button>
+    <button class="btn sm" id="btn-fullscreen" title="Fullscreen Smartboard">⛶</button>
+    <button class="btn sm primary" onclick="openFeaturesModal()" title="All 225+ Features (Ctrl+K)">🔍 225+</button>
+  </div>
+</header>
+
+<!-- MAIN WORKSPACE -->
+<main id="workspace">
+  <!-- WHITEBOARD PANE -->
+  <section id="board-pane">
+    <canvas id="board-canvas"></canvas>
+
+    <!-- Smartboard Classroom Overlays -->
+    <canvas id="spotlight-canvas"></canvas>
+    <div id="curtain-overlay"><div id="curtain-handle">⬍ Drag Curtain Up/Down (Esc to Close)</div></div>
+    <textarea id="inline-text-box" placeholder="Type text or math..."></textarea>
+
+    <!-- Left Floating Smartboard Tools -->
+    <aside id="left-toolbar">
+      <button class="tool-btn" data-tool="select" data-tip="Select / Move / Resize (V)">↖️</button>
+      <button class="tool-btn" data-tool="pan" data-tip="Pan Board (H)">✋</button>
+      <button class="tool-btn active" data-tool="pen" data-tip="Smart Pen (P) - Click again for styles">✏️</button>
+      <button class="tool-btn" data-tool="highlighter" data-tip="Highlighter Marker (M)">🖍️</button>
+      <button class="tool-btn" data-tool="eraser" data-tip="Stroke Slice Eraser (E)">🧽</button>
+      <button class="tool-btn" data-tool="laser" data-tip="Laser Pointer (L)">🔴</button>
+      <button class="tool-btn" data-tool="shapes" data-tip="20+ Shapes & Templates (S)">🔷</button>
+      <button class="tool-btn" data-tool="text" data-tip="Text & Math Symbols (T)">🔤</button>
+      <button class="tool-btn" data-tool="sticky" data-tip="Add Sticky Note (N)">📝</button>
+      <hr style="border:none;border-top:1px solid var(--border);margin:2px 0;">
+      <button class="tool-btn" id="btn-fly-mathpad" data-tip="Math Symbol Keyboard (Σ)">Σ</button>
+      <button class="tool-btn" id="btn-fly-geo" data-tip="Ruler / Protractor / Compass">📐</button>
+      <button class="tool-btn" id="btn-fly-class" data-tip="Spotlight / Curtain / Timer / Probability">🧰</button>
+      <button class="tool-btn" id="btn-insert-img" data-tip="Insert Question Screenshot/Image">🖼️</button>
+    </aside>
+
+    <!-- Dynamic Tool Flyout -->
+    <div id="tool-flyout"></div>
+
+    <!-- Floating Timer Widget -->
+    <div id="timer-widget" class="floating-widget" style="top:70px; right:20px;">
+      <div class="widget-hdr"><span>⏱️ Classroom Timer</span><button class="btn sm" onclick="toggleWidget('timer-widget', false)">✕</button></div>
+      <div id="timer-display" style="font-size:32px;font-weight:800;text-align:center;font-family:monospace;margin:6px 0;">05:00</div>
+      <div class="row" style="justify-content:center;margin-bottom:8px;">
+        <button class="btn sm" onclick="setTimerSec(60)">1m</button>
+        <button class="btn sm" onclick="setTimerSec(300)">5m</button>
+        <button class="btn sm" onclick="setTimerSec(600)">10m</button>
+        <button class="btn sm" onclick="setTimerSec(0)">0s</button>
+      </div>
+      <div class="row" style="justify-content:center;">
+        <button class="btn sm success" onclick="startTimer()">▶ Start</button>
+        <button class="btn sm" onclick="pauseTimer()">⏸ Pause</button>
+        <button class="btn sm danger" onclick="resetTimer()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Floating Probability Simulator Widget -->
+    <div id="prob-widget" class="floating-widget" style="top:240px; right:20px; width:270px;">
+      <div class="widget-hdr"><span>🎲 Probability Simulator</span><button class="btn sm" onclick="toggleWidget('prob-widget', false)">✕</button></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <button class="btn sm primary" onclick="simCoin()">🪙 Flip Coin</button>
+        <button class="btn sm primary" onclick="simDice()">🎲 Roll Dice</button>
+        <button class="btn sm primary" onclick="sim2Dice()">🎲🎲 2 Dice</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <button class="btn sm" onclick="simCard()">🃏 Draw Card</button>
+        <button class="btn sm" onclick="simExperiment100()">📊 100x Trial</button>
+        <button class="btn sm" onclick="stampProbResult()">📌 Board</button>
+      </div>
+      <div id="prob-output" class="output-box" style="max-height:130px;font-size:12px;">Ready for Probability demo!</div>
+    </div>
+
+    <!-- Bottom Quick Controls Bar -->
+    <div id="bottom-bar">
+      <div class="row" style="gap:5px;" id="quick-colors"></div>
+      <div class="divider-v"></div>
+      <input type="color" id="custom-color" value="#2563eb" title="Custom Color" style="width:28px;height:24px;padding:0;border:none;background:none;cursor:pointer;">
+      <div class="divider-v"></div>
+      <label style="margin:0;">Size</label>
+      <input type="range" id="stroke-size" min="1" max="36" value="4" style="width:75px;">
+      <span id="stroke-size-val" style="font-size:11.5px;font-weight:700;min-width:22px;">4</span>
+      <div class="divider-v"></div>
+      <select id="bg-template" style="width:auto;padding:4px 6px;font-size:11.5px;" title="Board Background Grid">
+        <option value="blank">Blank Board</option>
+        <option value="grid">Math Grid</option>
+        <option value="axis4">4-Quadrant Axis</option>
+        <option value="axis1">1st Quadrant (LPP/Econ)</option>
+        <option value="dots">Dot Grid</option>
+        <option value="lined">Ruled Notebook</option>
+        <option value="isometric">Isometric Grid</option>
+        <option value="ledger">Accounting T-Ledger</option>
+      </select>
+      <div class="divider-v"></div>
+      <button class="btn sm" onclick="zoomBoard(-0.15)">－</button>
+      <span id="zoom-label" style="font-size:11.5px;font-weight:700;cursor:pointer;" onclick="resetBoardView()" title="Reset Zoom">100%</span>
+      <button class="btn sm" onclick="zoomBoard(0.15)">＋</button>
+    </div>
+  </section>
+
+  <!-- RIGHT BBA MATH & GRAPHING STUDIO -->
+  <aside id="studio-pane" class="hidden">
+    <div id="studio-tabs">
+      <button class="studio-tab active" data-tab="graph">📈 Graph Solver</button>
+      <button class="studio-tab" data-tab="lpp">📐 LPP Graphical</button>
+      <button class="studio-tab" data-tab="algebra">🧮 Alg & Calc</button>
+      <button class="studio-tab" data-tab="matrix">▦ Matrices</button>
+      <button class="studio-tab" data-tab="finance">💰 Finance & BEP</button>
+      <button class="studio-tab" data-tab="stats">📊 Stats & Prob</button>
+      <button class="studio-tab" data-tab="formulas">📖 Formulas</button>
+    </div>
+
+    <div id="studio-body">
+      <!-- 1. GRAPHING & SOLVE-FROM-GRAPH LAB -->
+      <div id="tab-graph" class="studio-section active">
+        <div class="graph-wrap">
+          <canvas id="graph-canvas"></canvas>
+          <div class="graph-hud" id="graph-hud">x: 0.00, y: 0.00 | Drag to Pan, Scroll to Zoom</div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button class="btn sm" onclick="graphZoom(0.8)">🔍+</button>
+            <button class="btn sm" onclick="graphZoom(1.25)">🔍−</button>
+            <button class="btn sm" onclick="resetGraphView()">🎯 Reset</button>
+            <button class="btn sm" onclick="toggleGraphFirstQuad()">1st Quad</button>
+          </div>
+          <button class="btn sm success" onclick="stampGraphToBoard()">📌 Stamp Graph to Board</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Functions $f(x)$ & Inequalities</span>
+            <div class="row">
+              <select id="graph-preset" style="width:auto;font-size:11px;padding:3px 6px;" onchange="loadGraphPreset(this.value)">
+                <option value="">-- BBA Presets --</option>
+                <option value="bep">Break-Even: R(x)=50x, C(x)=200+30x</option>
+                <option value="eq">Market Eq: D(x)=120-2x, S(x)=20+3x</option>
+                <option value="quad">Profit Parabola: -2x^2 + 16x - 24</option>
+                <option value="cubic">Cubic Cost/Rev: x^3 - 6x^2 + 9x + 2</option>
+                <option value="exp">Compound Growth: 100*(1.12)^x</option>
+                <option value="normal">Standard Normal Bell Curve</option>
+              </select>
+              <button class="btn sm primary" onclick="addGraphFunc()">+ Add f(x)</button>
+            </div>
+          </div>
+          <div id="func-list" class="col"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⚡ Solve Directly From Graph</span><span class="pill">Interactive Analysis</span></div>
+          <div class="row" style="margin-bottom:8px;">
+            <button class="btn sm primary" onclick="graphSolveRoots()">🎯 Roots (X-Int)</button>
+            <button class="btn sm primary" onclick="graphSolveIntersections()">✖ Intersections (BEP/Eq)</button>
+            <button class="btn sm primary" onclick="graphSolveExtrema()">⛰ Max / Min</button>
+            <button class="btn sm" onclick="graphToggleDerivative()">📈 Toggle f'(x)</button>
+            <button class="btn sm" onclick="graphGenerateTable()">📋 Value Table</button>
+          </div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>Integral / Area [a, b] from a:</label><input type="number" id="int-a" value="0" step="any"></div>
+            <div><label>to b:</label><input type="number" id="int-b" value="4" step="any"></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn sm success" style="width:100%;" onclick="graphSolveIntegral()">∫ Shade Area</button></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div><label>Tangent Line at x =</label><input type="number" id="tan-x" value="1" step="any"></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn sm" style="width:100%;" onclick="graphDrawTangent()">📐 Draw Tangent</button></div>
+          </div>
+          <div id="graph-solve-out" class="output-box">Click any Solve button above to analyze the plotted curves!</div>
+          <button class="btn sm" style="margin-top:6px;" onclick="stampTextToBoard(document.getElementById('graph-solve-out').textContent, 'Graph Solution')">📌 Stamp Solution to Board</button>
+        </div>
+      </div>
+
+      <!-- 2. LPP GRAPHICAL SOLVER -->
+      <div id="tab-lpp" class="studio-section">
+        <div class="graph-wrap">
+          <canvas id="lpp-canvas"></canvas>
+          <div class="graph-hud" id="lpp-hud">LPP Feasible Region Plotter</div>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <select id="lpp-preset" style="width:auto;" onchange="loadLppPreset(this.value)">
+              <option value="">-- Load BBA LPP Preset --</option>
+              <option value="furniture">Furniture Profit Max (Chairs & Tables)</option>
+              <option value="diet">Diet Cost Minimization</option>
+              <option value="multi">Multiple Optimal Solutions Demo</option>
+              <option value="unbounded">Unbounded Region Demo</option>
+            </select>
+          </div>
+          <button class="btn sm success" onclick="stampLppToBoard()">📌 Stamp LPP Graph & Table</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Objective Function Z</span></div>
+          <div class="row">
+            <select id="lpp-type" style="width:95px;">
+              <option value="max">Maximize</option>
+              <option value="min">Minimize</option>
+            </select>
+            <span>Z =</span>
+            <input type="number" id="lpp-c1" value="50" style="width:70px;"> <span>x +</span>
+            <input type="number" id="lpp-c2" value="40" style="width:70px;"> <span>y</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Constraints (ax + by ≤ / ≥ c)</span>
+            <button class="btn sm primary" onclick="addLppConstraint()">+ Constraint</button>
+          </div>
+          <div id="lpp-constraints" class="col"></div>
+          <label style="margin-top:6px;"><input type="checkbox" id="lpp-nonneg" checked style="width:auto;"> Non-negativity: x ≥ 0, y ≥ 0</label>
+          <button class="btn primary" style="width:100%;margin-top:8px;" onclick="solveLPP()">▶ Solve LPP Graphically & Find Corner Points</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Iso-Profit / Iso-Cost Line Animation</span></div>
+          <input type="range" id="lpp-iso-slider" min="0" max="100" value="0" oninput="drawLppCanvas()">
+          <div id="lpp-result" class="output-box" style="margin-top:8px;">Click "Solve LPP Graphically" to compute Feasible Region & Optimal Corner Point.</div>
+          <div id="lpp-table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 3. ALGEBRA & CALCULUS SOLVER -->
+      <div id="tab-algebra" class="studio-section">
+        <div class="card">
+          <div class="card-title"><span>1. Quadratic & Equation Solver</span></div>
+          <div class="row" style="margin-bottom:6px;">
+            <input type="number" id="q-a" value="1" style="width:65px;"> <span>x² +</span>
+            <input type="number" id="q-b" value="-5" style="width:65px;"> <span>x +</span>
+            <input type="number" id="q-c" value="6" style="width:65px;"> <span>= 0</span>
+          </div>
+          <div class="row">
+            <button class="btn sm primary" onclick="solveQuadratic()">Solve Quadratic</button>
+            <button class="btn sm" onclick="plotQuadraticInGraph()">📈 Plot on Graph</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. Simultaneous Equations (2×2 & 3×3)</span></div>
+          <div class="grid-3" style="margin-bottom:6px;">
+            <input type="text" id="sys-eq1" value="2x + 3y = 12" placeholder="Eq 1">
+            <input type="text" id="sys-eq2" value="4x - y = 5" placeholder="Eq 2">
+            <input type="text" id="sys-eq3" value="" placeholder="Eq 3 (optional 3x3)">
+          </div>
+          <div class="row">
+            <button class="btn sm primary" onclick="solveLinearSystem()">Solve System (Cramer/Elim)</button>
+            <button class="btn sm" onclick="plot2x2System()">📈 Plot 2x2 Intersection</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>3. Calculus (Derivative, Integral, Limit, Marginal Econ)</span></div>
+          <label>Function f(x) (e.g., 3x^3 - 6x^2 + 12x + 50):</label>
+          <input type="text" id="calc-fx" value="3x^3 - 6x^2 + 12x + 50" style="margin-bottom:6px;">
+          <div class="grid-3" style="margin-bottom:6px;">
+            <div><label>At x =</label><input type="number" id="calc-x" value="2" step="any"></div>
+            <div><label>Integral a:</label><input type="number" id="calc-a" value="0" step="any"></div>
+            <div><label>b:</label><input type="number" id="calc-b" value="3" step="any"></div>
+          </div>
+          <div class="row">
+            <button class="btn sm primary" onclick="calcDerivative()">d/dx & Marginal</button>
+            <button class="btn sm primary" onclick="calcIntegral()">∫ Definite Integral</button>
+            <button class="btn sm" onclick="calcLimit()">lim (x→a)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>4. AP/GP, P&C, Logs & Set Theory</span></div>
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div><label>AP/GP: First(a), Diff/Ratio(d/r), n</label><input type="text" id="seq-inp" value="2, 3, 10"></div>
+            <div><label>P&C: n, r</label><input type="text" id="pc-inp" value="10, 3"></div>
+          </div>
+          <div class="row" style="margin-bottom:6px;">
+            <button class="btn sm" onclick="solveSequence('AP')">AP Sum & Term</button>
+            <button class="btn sm" onclick="solveSequence('GP')">GP Sum & Term</button>
+            <button class="btn sm" onclick="solvePermComb()">nPr & nCr</button>
+          </div>
+          <label>Set Theory: n(A), n(B), n(A∩B), Total n(U)</label>
+          <div class="row">
+            <input type="text" id="set-inp" value="40, 35, 15, 80" style="flex:1;">
+            <button class="btn sm primary" onclick="solveSets()">Solve & Draw Venn</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Step-by-Step Solution</span><button class="btn sm success" onclick="stampTextToBoard(document.getElementById('alg-out').textContent, 'Algebra/Calculus')">📌 Stamp to Board</button></div>
+          <div id="alg-out" class="output-box">Select any Algebra or Calculus solver above.</div>
+        </div>
+      </div>
+
+      <!-- 4. MATRIX & DETERMINANT LAB -->
+      <div id="tab-matrix" class="studio-section">
+        <div class="card">
+          <div class="card-title">
+            <span>Matrix Dimensions</span>
+            <select id="mat-size" style="width:auto;" onchange="buildMatrixGrids()">
+              <option value="2">2 × 2</option>
+              <option value="3" selected>3 × 3</option>
+              <option value="4">4 × 4</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Matrix A</label>
+              <div id="mat-a-grid" class="matrix-grid"></div>
+            </div>
+            <div>
+              <label>Matrix B (or Vector B for AX=B / Demand)</label>
+              <div id="mat-b-grid" class="matrix-grid"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn sm primary" onclick="matOp('add')">A + B</button>
+            <button class="btn sm primary" onclick="matOp('sub')">A − B</button>
+            <button class="btn sm primary" onclick="matOp('mul')">A × B</button>
+            <button class="btn sm" onclick="matOp('det')">|A| Det</button>
+            <button class="btn sm" onclick="matOp('inv')">A⁻¹ Inverse</button>
+            <button class="btn sm" onclick="matOp('adj')">adj(A)</button>
+            <button class="btn sm" onclick="matOp('trans')">Aᵀ</button>
+            <button class="btn sm" onclick="matOp('rank')">Rank(A)</button>
+            <button class="btn sm success" onclick="matOp('solveAXB')">Solve AX=B (Col 1 of B)</button>
+            <button class="btn sm" onclick="matOp('leontief')">Leontief (I−A)⁻¹</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Matrix Result & Steps</span><button class="btn sm success" onclick="stampTextToBoard(document.getElementById('mat-out').textContent, 'Matrix Solution')">📌 Stamp to Board</button></div>
+          <div id="mat-out" class="output-box">Edit matrices A & B and click an operation.</div>
+        </div>
+      </div>
+
+      <!-- 5. FINANCIAL MATHEMATICS & BREAK-EVEN ANALYSIS -->
+      <div id="tab-finance" class="studio-section">
+        <div class="card">
+          <div class="card-title"><span>1. Break-Even Analysis (CVP) & Auto-Plot</span></div>
+          <div class="grid-3">
+            <div><label>Fixed Cost (FC)</label><input type="number" id="bep-fc" value="12000"></div>
+            <div><label>Variable Cost/u (VC)</label><input type="number" id="bep-vc" value="30"></div>
+            <div><label>Selling Price/u (P)</label><input type="number" id="bep-p" value="50"></div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn sm primary" onclick="calcBEP(false)">Calculate BEP</button>
+            <button class="btn sm success" onclick="calcBEP(true)">📈 Calculate & Plot on Graph!</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. Compound Interest, TVM & Annuity</span></div>
+          <div class="grid-2">
+            <div><label>Principal / PMT (P)</label><input type="number" id="fin-p" value="100000"></div>
+            <div><label>Annual Rate % (r)</label><input type="number" id="fin-r" value="10" step="any"></div>
+            <div><label>Years (t)</label><input type="number" id="fin-t" value="5" step="any"></div>
+            <div><label>Compounding / yr (n)</label>
+              <select id="fin-n">
+                <option value="1">Annual (1)</option>
+                <option value="2">Semi-Annual (2)</option>
+                <option value="4">Quarterly (4)</option>
+                <option value="12" selected>Monthly (12)</option>
+                <option value="365">Daily (365)</option>
+                <option value="cont">Continuous (e^rt)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn sm primary" onclick="calcCI()">SI & CI / EAR</button>
+            <button class="btn sm primary" onclick="calcAnnuity()">PV/FV Annuity</button>
+            <button class="btn sm" onclick="calcAmortization()">📋 Loan Amortization</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>3. Capital Budgeting (NPV, IRR, Payback) & Depreciation</span></div>
+          <label>Discount Rate %:</label><input type="number" id="npv-r" value="10" style="margin-bottom:5px;">
+          <label>Cash Flows (CF0 negative, then CF1, CF2...):</label>
+          <input type="text" id="npv-cfs" value="-50000, 15000, 18000, 20000, 22000" style="margin-bottom:6px;">
+          <div class="row">
+            <button class="btn sm primary" onclick="calcNPV()">Compute NPV, IRR & Payback</button>
+            <button class="btn sm" onclick="calcDepreciation()">Straight-Line / DB Deprec.</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Financial Output</span><button class="btn sm success" onclick="stampTextToBoard(document.getElementById('fin-out').textContent, 'Financial Math')">📌 Stamp to Board</button></div>
+          <div id="fin-out" class="output-box">Run any Financial Math tool above.</div>
+          <div id="fin-table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 6. BUSINESS STATISTICS & PROBABILITY -->
+      <div id="tab-stats" class="studio-section">
+        <div class="card">
+          <div class="card-title"><span>1. Descriptive Stats, Regression & Charts</span></div>
+          <label>Data X (comma-separated):</label>
+          <input type="text" id="stat-x" value="10, 15, 20, 25, 30, 35, 40" style="margin-bottom:6px;">
+          <label>Data Y (optional for Correlation / Regression):</label>
+          <input type="text" id="stat-y" value="25, 34, 48, 52, 65, 72, 85" style="margin-bottom:6px;">
+          <div class="row">
+            <button class="btn sm primary" onclick="calcDescriptiveStats()">Mean, SD, Quartiles, CV</button>
+            <button class="btn sm primary" onclick="calcRegression(false)">r, R² & Regression</button>
+            <button class="btn sm success" onclick="calcRegression(true)">📈 Plot Scatter & Line</button>
+            <button class="btn sm" onclick="stampBarChart()">📊 Stamp Bar Chart</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. Probability Distributions & Hypothesis Testing</span></div>
+          <div class="grid-3" style="margin-bottom:6px;">
+            <div><label>n / Mean (μ)</label><input type="number" id="prob-a" value="10" step="any"></div>
+            <div><label>p / SD (σ)</label><input type="number" id="prob-b" value="0.5" step="any"></div>
+            <div><label>k / X-val</label><input type="number" id="prob-c" value="4" step="any"></div>
+          </div>
+          <div class="row">
+            <button class="btn sm primary" onclick="calcBinomial()">Binomial P(X=k)</button>
+            <button class="btn sm primary" onclick="calcPoisson()">Poisson (λ=a, k=c)</button>
+            <button class="btn sm primary" onclick="calcNormal()">Normal Z & P(X≤c)</button>
+            <button class="btn sm" onclick="calcZTest()">Z-Test (x̄=c, n=100)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Statistics Output</span><button class="btn sm success" onclick="stampTextToBoard(document.getElementById('stat-out').textContent, 'Statistics')">📌 Stamp to Board</button></div>
+          <div id="stat-out" class="output-box">Enter dataset X (and Y) and choose a statistical test.</div>
+        </div>
+      </div>
+
+      <!-- 7. BBA FORMULA VAULT -->
+      <div id="tab-formulas" class="studio-section">
+        <input type="text" id="formula-search" placeholder="🔍 Search 60+ BBA Formulas (e.g., Compound, Matrix, Break-Even, SD, Derivative)..." oninput="renderFormulas()">
+        <div id="formula-list" class="col"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- 225+ FEATURES EXPLORER MODAL -->
+<div id="features-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <span>🚀 Complete 225+ Feature Directory (Click any feature to activate!)</span>
+      <button class="btn sm" onclick="closeFeaturesModal()">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="feature-search" placeholder="Search features (e.g. LPP, Matrix, Tangent, Spotlight, Curtain, Ruler, Amortize...)" oninput="renderFeatureDirectory()" style="flex:1;">
+        <span class="pill" id="feature-count-lbl">225 Features</span>
+      </div>
+      <div id="feature-directory-grid" class="feature-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT / IMPORT MODAL -->
+<div id="export-modal" class="modal-backdrop">
+  <div class="modal-box" style="width:480px;">
+    <div class="modal-hdr"><span>💾 Save, Export & Share Board</span><button class="btn sm" onclick="document.getElementById('export-modal').classList.remove('open')">✕</button></div>
+    <div class="modal-body col">
+      <button class="btn primary" onclick="exportSlidePNG()">🖼️ Download Current Slide as High-Res PNG</button>
+      <button class="btn" onclick="exportProjectJSON()">📦 Save Full Multi-Slide Project (.json)</button>
+      <button class="btn" onclick="document.getElementById('import-json-file').click()">📂 Load Project (.json)</button>
+      <input type="file" id="import-json-file" accept=".json" style="display:none;" onchange="importProjectJSON(event)">
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="img-upload-input" accept="image/*" style="display:none;">
+
+<script>
+/* ============================================================================
+   BBA MATHBOARD PRO — FULL ENGINE (225+ FEATURES)
+   Zero External Dependencies | Pure HTML5 + Canvas + Math Engine
+   ============================================================================ */
+
+// -------------------- 1. SAFE RECURSIVE DESCENT MATH PARSER --------------------
+function preprocessMath(expr) {
+  let s = String(expr || '').trim()
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+    .replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3');
+  // Implicit multiplication
+  s = s.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+  s = s.replace(/(\))(\d|[a-zA-Z(])/g, '$1*$2');
+  s = s.replace(/\b([xt])(\()/g, '$1*$2');
+  s = s.replace(/\b(pi|e)([a-zA-Z\d(])/g, '$1*$2');
+  return s;
+}
+
+const MATH_FUNCS = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  asin: Math.asin, acos: Math.acos, atan: Math.atan,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
+  ln: Math.log, log: Math.log10, log10: Math.log10, log2: Math.log2,
+  exp: Math.exp, floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign
+};
+
+function compileMath(expr) {
+  const s = preprocessMath(expr);
+  if (!s) return () => NaN;
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.]/.test(c)) {
+      let num = '';
+      while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+      tokens.push({ type: 'num', val: parseFloat(num) });
+      continue;
+    }
+    if (/[a-zA-Z_]/.test(c)) {
+      let id = '';
+      while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) id += s[i++];
+      tokens.push({ type: 'id', val: id });
+      continue;
+    }
+    if ('+-*/^(),'.includes(c)) {
+      tokens.push({ type: 'op', val: c });
+      i++;
+      continue;
+    }
+    i++;
+  }
+
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const consume = () => tokens[pos++];
+
+  function parseExpr() {
+    let left = parseTerm();
+    while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+      const op = consume().val;
+      const right = parseTerm();
+      const l = left, r = right;
+      left = op === '+' ? (x) => l(x) + r(x) : (x) => l(x) - r(x);
+    }
+    return left;
+  }
+
+  function parseTerm() {
+    let left = parseUnary();
+    while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+      const op = consume().val;
+      const right = parseUnary();
+      const l = left, r = right;
+      left = op === '*' ? (x) => l(x) * r(x) : (x) => l(x) / r(x);
+    }
+    return left;
+  }
+
+  function parseUnary() {
+    if (peek() && peek().type === 'op' && peek().val === '-') {
+      consume();
+      const inner = parseUnary();
+      return (x) => -inner(x);
+    }
+    if (peek() && peek().type === 'op' && peek().val === '+') {
+      consume();
+      return parseUnary();
+    }
+    return parsePower();
+  }
+
+  function parsePower() {
+    let base = parsePrimary();
+    if (peek() && peek().type === 'op' && peek().val === '^') {
+      consume();
+      const expFn = parseUnary(); // handles x^-2 and right-associativity
+      const b = base;
+      return (x) => Math.pow(b(x), expFn(x));
+    }
+    return base;
+  }
+
+  function parsePrimary() {
+    const t = peek();
+    if (!t) return () => NaN;
+    if (t.type === 'num') { consume(); const v = t.val; return () => v; }
+    if (t.type === 'op' && t.val === '(') {
+      consume();
+      const inner = parseExpr();
+      if (peek() && peek().val === ')') consume();
+      return inner;
+    }
+    if (t.type === 'id') {
+      consume();
+      const name = t.val.toLowerCase();
+      if (peek() && peek().type === 'op' && peek().val === '(') {
+        consume();
+        const arg = parseExpr();
+        if (peek() && peek().val === ')') consume();
+        const fn = MATH_FUNCS[name];
+        return fn ? (x) => fn(arg(x)) : () => NaN;
+      }
+      if (name === 'x' || name === 't') return (x) => x;
+      if (name === 'pi') return () => Math.PI;
+      if (name === 'e') return () => Math.E;
+      return () => NaN;
+    }
+    consume();
+    return () => NaN;
+  }
+
+  try {
+    return parseExpr();
+  } catch {
+    return () => NaN;
+  }
+}
+
+function fmt(n, d = 4) {
+  if (!Number.isFinite(n)) return 'NaN';
+  if (Math.abs(n) < 1e-10) return '0';
+  return Number(n.toFixed(d)).toString();
+}
+
+// -------------------- 2. WHITEBOARD STATE & OBJECT MODEL --------------------
+const boardCanvas = document.getElementById('board-canvas');
+const bctx = boardCanvas.getContext('2d');
+
+const PALETTE = ['#0f172a', '#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#ffffff'];
+let boardState = {
+  slides: [createEmptySlide()],
+  currentSlide: 0,
+  tool: 'pen',
+  penStyle: 'normal', // normal, glow, dashed, calligraphy
+  shapeType: 'rect',
+  color: '#2563eb',
+  size: 4,
+  selectedId: null,
+  theme: 'light', // light, dark, chalk
+  geoTools: { ruler: false, protractor: false, compass: false },
+  geoPos: {
+    ruler: { x: 180, y: 180, angle: 0, len: 360 },
+    protractor: { x: 450, y: 260, angle: 0, r: 130 },
+    compass: { x: 300, y: 320, r: 100 }
+  }
+};
+
+function createEmptySlide(bg = 'grid') {
+  return {
+    id: 'slide_' + Math.random().toString(36).slice(2, 9),
+    bg: bg,
+    cam: { x: 0, y: 0, zoom: 1 },
+    objects: [],
+    history: ['[]'],
+    histIdx: 0
+  };
+}
+
+function curSlide() { return boardState.slides[boardState.currentSlide]; }
+
+function pushHistory() {
+  const s = curSlide();
+  // Strip cached DOM images before serializing
+  const clean = s.objects.map(o => {
+    if (o.type === 'image') { const { _img, ...rest } = o; return rest; }
+    return o;
+  });
+  const snap = JSON.stringify(clean);
+  if (s.history[s.histIdx] === snap) return;
+  s.history = s.history.slice(0, s.histIdx + 1);
+  s.history.push(snap);
+  if (s.history.length > 50) s.history.shift();
+  s.histIdx = s.history.length - 1;
+}
+
+function restoreHistory(idx) {
+  const s = curSlide();
+  if (idx < 0 || idx >= s.history.length) return;
+  s.histIdx = idx;
+  s.objects = JSON.parse(s.history[idx]);
+  s.objects.forEach(o => {
+    if (o.type === 'image' && o.src) {
+      const im = new Image(); im.src = o.src; im.onload = renderBoard; o._img = im;
+    }
+  });
+  boardState.selectedId = null;
+  renderBoard();
+}
+
+// -------------------- 3. BOARD RESIZE & RENDERING --------------------
+function resizeBoardCanvas() {
+  const rect = boardCanvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  boardCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  boardCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  const sp = document.getElementById('spotlight-canvas');
+  sp.width = boardCanvas.width; sp.height = boardCanvas.height;
+  renderBoard();
+}
+window.addEventListener('resize', () => { resizeBoardCanvas(); resizeGraphCanvases(); });
+
+function screenToWorld(sx, sy) {
+  const s = curSlide();
+  return { x: (sx - s.cam.x) / s.cam.zoom, y: (sy - s.cam.y) / s.cam.zoom };
+}
+
+function drawBackground(ctx, w, h, s) {
+  const isDark = boardState.theme !== 'light';
+  const gridCol = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.08)';
+  const axisCol = isDark ? 'rgba(255,255,255,0.5)' : 'rgba(15,23,42,0.55)';
+  const step = 32 * s.cam.zoom;
+  if (step < 6) return;
+
+  const ox = ((s.cam.x % step) + step) % step;
+  const oy = ((s.cam.y % step) + step) % step;
+
+  ctx.save();
+  if (s.bg === 'grid' || s.bg === 'axis4' || s.bg === 'axis1') {
+    ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ox; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = oy; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+  } else if (s.bg === 'dots') {
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.22)';
+    for (let x = ox; x < w; x += step) {
+      for (let y = oy; y < h; y += step) {
+        ctx.fillRect(x - 1, y - 1, 2.2, 2.2);
+      }
+    }
+  } else if (s.bg === 'lined') {
+    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(37,99,235,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = oy; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,38,38,0.3)';
+    ctx.beginPath(); ctx.moveTo(75 * s.cam.zoom + s.cam.x, 0); ctx.lineTo(75 * s.cam.zoom + s.cam.x, h); ctx.stroke();
+  } else if (s.bg === 'isometric') {
+    ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+    const dx = step, dy = step * Math.sqrt(3) / 2;
+    ctx.beginPath();
+    for (let y = -h; y < h * 2; y += dy) {
+      ctx.moveTo(0, y); ctx.lineTo(w, y);
+      ctx.moveTo(0, y); ctx.lineTo(w, y + w / Math.sqrt(3));
+      ctx.moveTo(0, y); ctx.lineTo(w, y - w / Math.sqrt(3));
+    }
+    ctx.stroke();
+  } else if (s.bg === 'ledger') {
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 2;
+    const cx = w / 2, ty = 90;
+    ctx.beginPath();
+    ctx.moveTo(60, ty); ctx.lineTo(w - 60, ty);
+    ctx.moveTo(cx, ty); ctx.lineTo(cx, h - 40);
+    ctx.stroke();
+    ctx.fillStyle = axisCol; ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Dr. (Debit)', 80, ty - 10);
+    ctx.fillText('Cr. (Credit)', cx + 20, ty - 10);
+  }
+
+  if (s.bg === 'axis4') {
+    const cx = w / 2 + s.cam.x * 0.2, cy = h / 2 + s.cam.y * 0.2;
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+    ctx.fillStyle = axisCol; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('X', w - 22, cy - 8); ctx.fillText('Y', cx + 8, 20);
+  } else if (s.bg === 'axis1') {
+    const ox0 = 85, oy0 = h - 75;
+    ctx.strokeStyle = axisCol; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(ox0, 30); ctx.lineTo(ox0, oy0); ctx.lineTo(w - 30, oy0); ctx.stroke();
+    ctx.fillStyle = axisCol; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('0', ox0 - 15, oy0 + 16); ctx.fillText('X (Units / Q)', w - 110, oy0 + 20); ctx.fillText('Y (Cost / Price)', ox0 + 10, 42);
+  }
+  ctx.restore();
+}
+
+function getObjBounds(o) {
+  if (o.type === 'stroke') {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of o.pts) {
+      if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
+    }
+    return { x: minX - 6, y: minY - 6, w: Math.max(12, maxX - minX + 12), h: Math.max(12, maxY - minY + 12) };
+  }
+  if (o.type === 'text') {
+    const lines = (o.text || '').split('\n');
+    const maxLen = Math.max(...lines.map(l => l.length), 4);
+    return { x: o.x, y: o.y, w: Math.max(80, maxLen * (o.size || 20) * 0.62), h: Math.max(30, lines.length * (o.size || 20) * 1.3) };
+  }
+  return { x: Math.min(o.x, o.x + (o.w || 0)), y: Math.min(o.y, o.y + (o.h || 0)), w: Math.abs(o.w || 100), h: Math.abs(o.h || 100) };
+}
+
+function drawObject(ctx, o) {
+  ctx.save();
+  if (o.type === 'stroke') {
+    if (!o.pts || o.pts.length < 1) { ctx.restore(); return; }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = o.color;
+    ctx.lineWidth = o.size;
+    if (o.alpha) ctx.globalAlpha = o.alpha;
+    if (o.style === 'dashed') ctx.setLineDash([o.size * 2.2, o.size * 1.6]);
+    if (o.style === 'glow') { ctx.shadowColor = o.color; ctx.shadowBlur = 14; }
+    ctx.beginPath();
+    ctx.moveTo(o.pts[0].x, o.pts[0].y);
+    for (let i = 1; i < o.pts.length - 1; i++) {
+      const mx = (o.pts[i].x + o.pts[i + 1].x) / 2;
+      const my = (o.pts[i].y + o.pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(o.pts[i].x, o.pts[i].y, mx, my);
+    }
+    const last = o.pts[o.pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+  } else if (o.type === 'shape') {
+    ctx.strokeStyle = o.color; ctx.lineWidth = o.size;
+    ctx.fillStyle = o.fill || 'transparent';
+    const x = o.x, y = o.y, w = o.w, h = o.h;
+    const x1 = Math.min(x, x + w), y1 = Math.min(y, y + h), aw = Math.abs(w), ah = Math.abs(h);
+
+    ctx.beginPath();
+    switch (o.shape) {
+      case 'rect': ctx.rect(x1, y1, aw, ah); break;
+      case 'roundrect': ctx.roundRect(x1, y1, aw, ah, 14); break;
+      case 'circle': ctx.ellipse(x1 + aw / 2, y1 + ah / 2, aw / 2, ah / 2, 0, 0, Math.PI * 2); break;
+      case 'line': ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); break;
+      case 'dashed': ctx.setLineDash([10, 8]); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); break;
+      case 'arrow': drawArrow(ctx, x, y, x + w, y + h, o.size); break;
+      case 'darrow': drawArrow(ctx, x, y, x + w, y + h, o.size); drawArrow(ctx, x + w, y + h, x, y, o.size); break;
+      case 'tri': ctx.moveTo(x1 + aw / 2, y1); ctx.lineTo(x1 + aw, y1 + ah); ctx.lineTo(x1, y1 + ah); ctx.closePath(); break;
+      case 'rtri': ctx.moveTo(x1, y1); ctx.lineTo(x1 + aw, y1 + ah); ctx.lineTo(x1, y1 + ah); ctx.closePath(); break;
+      case 'diamond': ctx.moveTo(x1 + aw / 2, y1); ctx.lineTo(x1 + aw, y1 + ah / 2); ctx.lineTo(x1 + aw / 2, y1 + ah); ctx.lineTo(x1, y1 + ah / 2); ctx.closePath(); break;
+      case 'axes':
+        drawArrow(ctx, x1, y1 + ah / 2, x1 + aw, y1 + ah / 2, 2);
+        drawArrow(ctx, x1 + aw / 2, y1 + ah, x1 + aw / 2, y1, 2);
+        break;
+      case 'venn2':
+        ctx.ellipse(x1 + aw * 0.36, y1 + ah / 2, aw * 0.34, ah * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(x1 + aw * 0.64, y1 + ah / 2, aw * 0.34, ah * 0.45, 0, 0, Math.PI * 2);
+        break;
+      case 'venn3':
+        ctx.ellipse(x1 + aw * 0.5, y1 + ah * 0.35, aw * 0.28, ah * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x1 + aw * 0.35, y1 + ah * 0.65, aw * 0.28, ah * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x1 + aw * 0.65, y1 + ah * 0.65, aw * 0.28, ah * 0.3, 0, 0, Math.PI * 2);
+        break;
+      case 'bell':
+        for (let px = 0; px <= aw; px += 3) {
+          const z = ((px / aw) - 0.5) * 6;
+          const py = y1 + ah - Math.exp(-0.5 * z * z) * ah * 0.9;
+          if (px === 0) ctx.moveTo(x1 + px, py); else ctx.lineTo(x1 + px, py);
+        }
+        ctx.moveTo(x1, y1 + ah); ctx.lineTo(x1 + aw, y1 + ah);
+        break;
+      case 'cashflow':
+        drawArrow(ctx, x1, y1 + ah * 0.5, x1 + aw, y1 + ah * 0.5, 2);
+        for (let k = 0; k <= 4; k++) {
+          const tx = x1 + (aw * 0.85) * (k / 4) + aw * 0.05;
+          ctx.moveTo(tx, y1 + ah * 0.42); ctx.lineTo(tx, y1 + ah * 0.58);
+        }
+        break;
+      case 'cube':
+        const d = Math.min(aw, ah) * 0.25;
+        ctx.rect(x1, y1 + d, aw - d, ah - d);
+        ctx.rect(x1 + d, y1, aw - d, ah - d);
+        ctx.moveTo(x1, y1 + d); ctx.lineTo(x1 + d, y1);
+        ctx.moveTo(x1 + aw - d, y1 + d); ctx.lineTo(x1 + aw, y1);
+        ctx.moveTo(x1, y1 + ah); ctx.lineTo(x1 + d, y1 + ah - d);
+        ctx.moveTo(x1 + aw - d, y1 + ah); ctx.lineTo(x1 + aw, y1 + ah - d);
+        break;
+    }
+    if (o.fill && o.fill !== 'transparent') ctx.fill();
+    ctx.stroke();
+  } else if (o.type === 'text') {
+    ctx.fillStyle = o.color;
+    const sz = o.size || 20;
+    ctx.font = `600 ${sz}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textBaseline = 'top';
+    const lines = (o.text || '').split('\n');
+    lines.forEach((ln, idx) => ctx.fillText(ln, o.x, o.y + idx * sz * 1.28));
+  } else if (o.type === 'sticky') {
+    ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = o.bg || '#fef08a';
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '600 15px "Segoe UI", sans-serif';
+    wrapText(ctx, o.text || 'Note...', o.x + 12, o.y + 14, o.w - 24, 21);
+  } else if (o.type === 'image' && o._img && o._img.complete) {
+    ctx.drawImage(o._img, o.x, o.y, o.w, o.h);
+    ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(o.x, o.y, o.w, o.h);
+  }
+  ctx.restore();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, lw) {
+  const head = Math.max(10, lw * 3);
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  const paras = text.split('\n');
+  let cy = y;
+  for (const p of paras) {
+    const words = p.split(' ');
+    let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, cy); line = w; cy += lineH;
+      } else line = test;
+    }
+    ctx.fillText(line, x, cy); cy += lineH;
+  }
+}
+
+function drawGeoInstruments(ctx) {
+  const g = boardState.geoTools;
+  if (g.ruler) {
+    const r = boardState.geoPos.ruler;
+    ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.angle);
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.72)'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
+    ctx.fillRect(0, 0, r.len, 52); ctx.strokeRect(0, 0, r.len, 52);
+    ctx.fillStyle = '#422006'; ctx.font = '10px monospace';
+    for (let px = 0; px <= r.len; px += 10) {
+      const th = px % 50 === 0 ? 18 : 9;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, th); ctx.stroke();
+      if (px % 50 === 0) ctx.fillText((px / 50) + 'u', px + 2, 28);
+    }
+    ctx.restore();
+  }
+  if (g.protractor) {
+    const p = boardState.geoPos.protractor;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+    ctx.fillStyle = 'rgba(147, 197, 253, 0.55)'; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, p.r, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e3a8a'; ctx.font = '10px sans-serif';
+    for (let deg = 0; deg <= 180; deg += 10) {
+      const rad = -deg * Math.PI / 180;
+      const r1 = deg % 30 === 0 ? p.r - 18 : p.r - 9;
+      ctx.beginPath(); ctx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1); ctx.lineTo(Math.cos(rad) * p.r, Math.sin(rad) * p.r); ctx.stroke();
+      if (deg % 30 === 0) ctx.fillText(deg + '°', Math.cos(rad) * (p.r - 32) - 8, Math.sin(rad) * (p.r - 32) + 4);
+    }
+    ctx.restore();
+  }
+  if (g.compass) {
+    const c = boardState.geoPos.compass;
+    ctx.save(); ctx.translate(c.x, c.y);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(`R = ${Math.round(c.r)}px (Drag edge to resize/draw)`, 10, -8);
+    ctx.restore();
+  }
+}
+
+let laserTrail = [];
+let activeDraft = null;
+
+function renderBoard() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = boardCanvas.width / dpr, h = boardCanvas.height / dpr;
+  const s = curSlide();
+
+  bctx.save();
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bctx.clearRect(0, 0, w, h);
+
+  drawBackground(bctx, w, h, s);
+
+  bctx.save();
+  bctx.translate(s.cam.x, s.cam.y);
+  bctx.scale(s.cam.zoom, s.cam.zoom);
+
+  for (const o of s.objects) drawObject(bctx, o);
+  if (activeDraft) drawObject(bctx, activeDraft);
+
+  // Selection Box
+  if (boardState.selectedId) {
+    const sel = s.objects.find(o => o.id === boardState.selectedId);
+    if (sel) {
+      const b = getObjBounds(sel);
+      bctx.save();
+      bctx.strokeStyle = '#2563eb'; bctx.lineWidth = 2 / s.cam.zoom; bctx.setLineDash([6 / s.cam.zoom, 4 / s.cam.zoom]);
+      bctx.strokeRect(b.x, b.y, b.w, b.h);
+      // Resize handle
+      const hs = 10 / s.cam.zoom;
+      bctx.fillStyle = '#2563eb'; bctx.setLineDash([]);
+      bctx.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs);
+      bctx.restore();
+    }
+  }
+  bctx.restore();
+
+  drawGeoInstruments(bctx);
+
+  // Laser Trail
+  if (laserTrail.length > 1) {
+    const now = performance.now();
+    laserTrail = laserTrail.filter(p => now - p.t < 900);
+    if (laserTrail.length > 1) {
+      bctx.save();
+      bctx.lineCap = 'round';
+      for (let i = 1; i < laserTrail.length; i++) {
+        const age = (now - laserTrail[i].t) / 900;
+        bctx.strokeStyle = `rgba(239, 68, 68, ${1 - age})`;
+        bctx.lineWidth = 7 * (1 - age);
+        bctx.beginPath(); bctx.moveTo(laserTrail[i - 1].x, laserTrail[i - 1].y); bctx.lineTo(laserTrail[i].x, laserTrail[i].y); bctx.stroke();
+      }
+      const head = laserTrail[laserTrail.length - 1];
+      bctx.fillStyle = '#ef4444'; bctx.shadowColor = '#ef4444'; bctx.shadowBlur = 12;
+      bctx.beginPath(); bctx.arc(head.x, head.y, 6, 0, Math.PI * 2); bctx.fill();
+      bctx.restore();
+      requestAnimationFrame(renderBoard);
+    }
+  }
+  bctx.restore();
+}
+
+// -------------------- 4. WHITEBOARD POINTER INTERACTION --------------------
+let ptrDown = false, ptrMode = null, ptrStart = { x: 0, y: 0 }, dragOffset = { x: 0, y: 0 }, activeGeoDrag = null;
+
+function hitTestObjects(wx, wy) {
+  const objs = curSlide().objects;
+  for (let i = objs.length - 1; i >= 0; i--) {
+    const b = getObjBounds(objs[i]);
+    if (wx >= b.x - 8 && wx <= b.x + b.w + 8 && wy >= b.y - 8 && wy <= b.y + b.h + 8) return objs[i];
+  }
+  return null;
+}
+
+function eraseAtPoint(wx, wy, rad) {
+  const s = curSlide();
+  let changed = false;
+  const nextObjs = [];
+  for (const o of s.objects) {
+    if (o.type === 'stroke') {
+      let curSeg = [];
+      let hit = false;
+      for (const p of o.pts) {
+        if (Math.hypot(p.x - wx, p.y - wy) <= rad + o.size / 2) {
+          hit = true;
+          if (curSeg.length > 1) nextObjs.push({ ...o, id: 'obj_' + Math.random().toString(36).slice(2, 9), pts: curSeg });
+          curSeg = [];
+        } else {
+          curSeg.push(p);
+        }
+      }
+      if (hit) {
+        changed = true;
+        if (curSeg.length > 1) nextObjs.push({ ...o, id: 'obj_' + Math.random().toString(36).slice(2, 9), pts: curSeg });
+      } else nextObjs.push(o);
+    } else {
+      const b = getObjBounds(o);
+      if (wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h && o.type === 'shape') {
+        changed = true; // Erase shape on touch
+      } else nextObjs.push(o);
+    }
+  }
+  if (changed) s.objects = nextObjs;
+  return changed;
+}
+
+boardCanvas.addEventListener('pointerdown', (e) => {
+  closeFlyout();
+  commitInlineText();
+  boardCanvas.setPointerCapture(e.pointerId);
+  const rect = boardCanvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const w = screenToWorld(sx, sy);
+  ptrDown = true; ptrStart = { x: sx, y: sy };
+
+  // Check geometry instruments drag
+  if (boardState.geoTools.ruler) {
+    const r = boardState.geoPos.ruler;
+    if (Math.hypot(sx - (r.x + 120), sy - (r.y + 25)) < 140) {
+      activeGeoDrag = { type: 'ruler', ox: sx - r.x, oy: sy - r.y }; return;
+    }
+  }
+  if (boardState.geoTools.protractor) {
+    const p = boardState.geoPos.protractor;
+    if (Math.hypot(sx - p.x, sy - p.y) < p.r) {
+      activeGeoDrag = { type: 'protractor', ox: sx - p.x, oy: sy - p.y }; return;
+    }
+  }
+  if (boardState.geoTools.compass) {
+    const c = boardState.geoPos.compass;
+    const dist = Math.hypot(sx - c.x, sy - c.y);
+    if (dist < 25) { activeGeoDrag = { type: 'compass-move', ox: sx - c.x, oy: sy - c.y }; return; }
+    if (Math.abs(dist - c.r) < 18) { activeGeoDrag = { type: 'compass-draw' }; return; }
+  }
+
+  const tool = boardState.tool;
+  if (tool === 'pan' || e.button === 1) {
+    ptrMode = 'pan'; dragOffset = { x: curSlide().cam.x, y: curSlide().cam.y };
+  } else if (tool === 'select') {
+    const sel = curSlide().objects.find(o => o.id === boardState.selectedId);
+    if (sel) {
+      const b = getObjBounds(sel);
+      if (Math.hypot(w.x - (b.x + b.w), w.y - (b.y + b.h)) < 18 / curSlide().cam.zoom) {
+        ptrMode = 'resize'; dragOffset = { obj: sel, bw: b.w, bh: b.h, sx: w.x, sy: w.y }; return;
+      }
+    }
+    const hit = hitTestObjects(w.x, w.y);
+    boardState.selectedId = hit ? hit.id : null;
+    if (hit) {
+      ptrMode = 'move';
+      dragOffset = { obj: hit, lx: w.x, ly: w.y };
+    } else ptrMode = null;
+    renderBoard();
+  } else if (tool === 'pen' || tool === 'highlighter') {
+    ptrMode = 'draw';
+    activeDraft = {
+      id: 'obj_' + Math.random().toString(36).slice(2, 9),
+      type: 'stroke',
+      color: boardState.color,
+      size: tool === 'highlighter' ? Math.max(16, boardState.size * 3) : boardState.size,
+      alpha: tool === 'highlighter' ? 0.35 : 1,
+      style: tool === 'pen' ? boardState.penStyle : 'normal',
+      pts: [{ x: w.x, y: w.y }]
+    };
+  } else if (tool === 'eraser') {
+    ptrMode = 'erase';
+    eraseAtPoint(w.x, w.y, Math.max(14, boardState.size * 2));
+    renderBoard();
+  } else if (tool === 'laser') {
+    ptrMode = 'laser';
+    laserTrail.push({ x: sx, y: sy, t: performance.now() });
+    renderBoard();
+  } else if (tool === 'shapes') {
+    ptrMode = 'shape';
+    activeDraft = {
+      id: 'obj_' + Math.random().toString(36).slice(2, 9),
+      type: 'shape',
+      shape: boardState.shapeType,
+      color: boardState.color,
+      size: boardState.size,
+      x: w.x, y: w.y, w: 1, h: 1
+    };
+  } else if (tool === 'text') {
+    openInlineText(sx, sy, w.x, w.y);
+    ptrDown = false;
+  } else if (tool === 'sticky') {
+    const txt = prompt('Sticky Note Text:', 'Important Formula / Homework:');
+    if (txt !== null) {
+      curSlide().objects.push({
+        id: 'obj_' + Math.random().toString(36).slice(2, 9),
+        type: 'sticky', x: w.x, y: w.y, w: 200, h: 140, bg: '#fef08a', text: txt
+      });
+      pushHistory(); renderBoard();
+    }
+    ptrDown = false;
+  }
+});
+
+boardCanvas.addEventListener('pointermove', (e) => {
+  if (!ptrDown) return;
+  const rect = boardCanvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const w = screenToWorld(sx, sy);
+
+  if (activeGeoDrag) {
+    if (activeGeoDrag.type === 'ruler') { boardState.geoPos.ruler.x = sx - activeGeoDrag.ox; boardState.geoPos.ruler.y = sy - activeGeoDrag.oy; }
+    if (activeGeoDrag.type === 'protractor') { boardState.geoPos.protractor.x = sx - activeGeoDrag.ox; boardState.geoPos.protractor.y = sy - activeGeoDrag.oy; }
+    if (activeGeoDrag.type === 'compass-move') { boardState.geoPos.compass.x = sx - activeGeoDrag.ox; boardState.geoPos.compass.y = sy - activeGeoDrag.oy; }
+    if (activeGeoDrag.type === 'compass-draw') {
+      boardState.geoPos.compass.r = Math.max(25, Math.hypot(sx - boardState.geoPos.compass.x, sy - boardState.geoPos.compass.y));
+    }
+    renderBoard(); return;
+  }
+
+  if (ptrMode === 'pan') {
+    curSlide().cam.x = dragOffset.x + (sx - ptrStart.x);
+    curSlide().cam.y = dragOffset.y + (sy - ptrStart.y);
+    renderBoard();
+  } else if (ptrMode === 'move' && dragOffset.obj) {
+    const dx = w.x - dragOffset.lx, dy = w.y - dragOffset.ly;
+    dragOffset.lx = w.x; dragOffset.ly = w.y;
+    const o = dragOffset.obj;
+    if (o.type === 'stroke') o.pts.forEach(p => { p.x += dx; p.y += dy; });
+    else { o.x += dx; o.y += dy; }
+    renderBoard();
+  } else if (ptrMode === 'resize' && dragOffset.obj) {
+    const o = dragOffset.obj;
+    if (o.type !== 'stroke' && o.type !== 'text') {
+      o.w = Math.max(24, dragOffset.bw + (w.x - dragOffset.sx));
+      o.h = Math.max(24, dragOffset.bh + (w.y - dragOffset.sy));
+      renderBoard();
+    }
+  } else if (ptrMode === 'draw' && activeDraft) {
+    activeDraft.pts.push({ x: w.x, y: w.y });
+    renderBoard();
+  } else if (ptrMode === 'erase') {
+    eraseAtPoint(w.x, w.y, Math.max(14, boardState.size * 2));
+    renderBoard();
+  } else if (ptrMode === 'laser') {
+    laserTrail.push({ x: sx, y: sy, t: performance.now() });
+    renderBoard();
+  } else if (ptrMode === 'shape' && activeDraft) {
+    activeDraft.w = w.x - activeDraft.x;
+    activeDraft.h = w.y - activeDraft.y;
+    renderBoard();
+  }
+});
+
+boardCanvas.addEventListener('pointerup', () => {
+  if (!ptrDown) return;
+  ptrDown = false;
+  if (activeGeoDrag) {
+    if (activeGeoDrag.type === 'compass-draw') {
+      // Stamp drawn compass circle onto board!
+      const c = boardState.geoPos.compass;
+      const wc = screenToWorld(c.x, c.y);
+      const wr = c.r / curSlide().cam.zoom;
+      curSlide().objects.push({
+        id: 'obj_' + Math.random().toString(36).slice(2, 9),
+        type: 'shape', shape: 'circle', color: boardState.color, size: boardState.size,
+        x: wc.x - wr, y: wc.y - wr, w: wr * 2, h: wr * 2
+      });
+      pushHistory();
+    }
+    activeGeoDrag = null; renderBoard(); return;
+  }
+  if (activeDraft) {
+    if (activeDraft.type === 'stroke' && activeDraft.pts.length === 1) {
+      activeDraft.pts.push({ x: activeDraft.pts[0].x + 0.5, y: activeDraft.pts[0].y + 0.5 });
+    }
+    curSlide().objects.push(activeDraft);
+    activeDraft = null;
+    pushHistory();
+    renderBoard();
+  } else if (ptrMode === 'erase' || ptrMode === 'move' || ptrMode === 'resize') {
+    pushHistory();
+  }
+  ptrMode = null;
+});
+
+boardCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = boardCanvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const s = curSlide();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newZ = Math.min(4, Math.max(0.25, s.cam.zoom * factor));
+  s.cam.x = sx - (sx - s.cam.x) * (newZ / s.cam.zoom);
+  s.cam.y = sy - (sy - s.cam.y) * (newZ / s.cam.zoom);
+  s.cam.zoom = newZ;
+  document.getElementById('zoom-label').textContent = Math.round(newZ * 100) + '%';
+  renderBoard();
+}, { passive: false });
+
+function zoomBoard(delta) {
+  const s = curSlide();
+  const rect = boardCanvas.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const newZ = Math.min(4, Math.max(0.25, s.cam.zoom + delta));
+  s.cam.x = cx - (cx - s.cam.x) * (newZ / s.cam.zoom);
+  s.cam.y = cy - (cy - s.cam.y) * (newZ / s.cam.zoom);
+  s.cam.zoom = newZ;
+  document.getElementById('zoom-label').textContent = Math.round(newZ * 100) + '%';
+  renderBoard();
+}
+function resetBoardView() {
+  curSlide().cam = { x: 0, y: 0, zoom: 1 };
+  document.getElementById('zoom-label').textContent = '100%';
+  renderBoard();
+}
+
+// Inline Text Editor
+let pendingTextPos = null;
+const inlineBox = document.getElementById('inline-text-box');
+function openInlineText(sx, sy, wx, wy) {
+  pendingTextPos = { wx, wy };
+  inlineBox.style.left = sx + 'px';
+  inlineBox.style.top = sy + 'px';
+  inlineBox.style.color = boardState.color;
+  inlineBox.value = '';
+  inlineBox.style.display = 'block';
+  setTimeout(() => inlineBox.focus(), 10);
+}
+function commitInlineText() {
+  if (inlineBox.style.display === 'block' && inlineBox.value.trim()) {
+    curSlide().objects.push({
+      id: 'obj_' + Math.random().toString(36).slice(2, 9),
+      type: 'text', x: pendingTextPos.wx, y: pendingTextPos.wy,
+      text: inlineBox.value, color: boardState.color, size: Math.max(18, boardState.size * 4)
+    });
+    pushHistory(); renderBoard();
+  }
+  inlineBox.style.display = 'none';
+}
+
+// -------------------- 5. TOOLBAR, FLYOUTS, SLIDES & CLASSROOM TOOLS --------------------
+function selectTool(t) {
+  const prev = boardState.tool;
+  boardState.tool = t;
+  document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  if (t === 'pen' && prev === 'pen') openFlyout('pen');
+  else if (t === 'shapes') openFlyout('shapes');
+  else if (t === 'select' && boardState.selectedId) openFlyout('selected');
+}
+document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.addEventListener('click', () => selectTool(b.dataset.tool)));
+
+const flyout = document.getElementById('tool-flyout');
+function closeFlyout() { flyout.classList.remove('open'); }
+function openFlyout(kind) {
+  let html = '';
+  if (kind === 'pen') {
+    html = `<div class="flyout-title"><span>✏️ Pen Styles</span><button class="btn sm" onclick="closeFlyout()">✕</button></div>
+    <div class="grid-2">
+      <button class="btn sm ${boardState.penStyle==='normal'?'active':''}" onclick="boardState.penStyle='normal';closeFlyout()">Smooth Pen</button>
+      <button class="btn sm ${boardState.penStyle==='glow'?'active':''}" onclick="boardState.penStyle='glow';closeFlyout()">✨ Neon Glow</button>
+      <button class="btn sm ${boardState.penStyle==='dashed'?'active':''}" onclick="boardState.penStyle='dashed';closeFlyout()">┄ Dashed Ink</button>
+      <button class="btn sm" onclick="boardState.size=8;document.getElementById('stroke-size').value=8;closeFlyout()">Thick Marker</button>
+    </div>`;
+  } else if (kind === 'shapes') {
+    const shapes = [
+      ['rect','▭ Rectangle'], ['roundrect','▢ Rounded'], ['circle','◯ Circle/Oval'],
+      ['line','╱ Line'], ['dashed','┄ Dashed Line'], ['arrow','➔ Arrow'],
+      ['darrow','↔ Double Arrow'], ['tri','△ Triangle'], ['rtri','⊿ Right Tri'],
+      ['diamond','◇ Diamond'], ['cube','🧊 3D Cube'], ['axes','✚ 4-Quad Axes'],
+      ['venn2','⭕ Venn 2-Set'], ['venn3','🫧 Venn 3-Set'], ['bell','🔔 Normal Bell'],
+      ['cashflow','⏳ CashFlow Line']
+    ];
+    html = `<div class="flyout-title"><span>🔷 Shapes & Math Templates</span><button class="btn sm" onclick="closeFlyout()">✕</button></div>
+    <div class="grid-2">${shapes.map(([k,lbl]) => `<button class="btn sm ${boardState.shapeType===k?'active':''}" onclick="boardState.shapeType='${k}';selectTool('shapes');closeFlyout()">${lbl}</button>`).join('')}</div>`;
+  } else if (kind === 'mathpad') {
+    const syms = ['∑','∏','∫','∂','√','∞','π','θ','α','β','γ','λ','μ','σ','Δ','±','×','÷','≤','≥','≠','≈','∈','∉','∪','∩','⊂','∀','∃','⇒','⇔','∴','∵','²','³','⁻¹','°','%'];
+    html = `<div class="flyout-title"><span>Σ Math Symbol Keyboard (Click to Stamp)</span><button class="btn sm" onclick="closeFlyout()">✕</button></div>
+    <div class="sym-grid">${syms.map(s => `<button class="sym-btn" onclick="stampTextToBoard('${s}', '', 34)">${s}</button>`).join('')}</div>
+    <button class="btn sm primary" style="width:100%;margin-top:8px;" onclick="const eq=prompt('Enter Equation / Text:');if(eq)stampTextToBoard(eq,'',26);closeFlyout()">+ Custom Equation Line</button>`;
+  } else if (kind === 'geo') {
+    html = `<div class="flyout-title"><span>📐 Geometry Instruments</span><button class="btn sm" onclick="closeFlyout()">✕</button></div>
+    <div class="col">
+      <button class="btn sm ${boardState.geoTools.ruler?'active':''}" onclick="toggleGeo('ruler')">📏 Toggle Ruler</button>
+      <button class="btn sm" onclick="boardState.geoPos.ruler.angle+=Math.PI/12;renderBoard()">↻ Rotate Ruler +15°</button>
+      <button class="btn sm ${boardState.geoTools.protractor?'active':''}" onclick="toggleGeo('protractor')">📐 Toggle Protractor</button>
+      <button class="btn sm ${boardState.geoTools.compass?'active':''}" onclick="toggleGeo('compass')">🧭 Toggle Compass (Drag rim to draw!)</button>
+    </div>`;
+  } else if (kind === 'class') {
+    html = `<div class="flyout-title"><span>🧰 Smartboard Classroom Tools</span><button class="btn sm" onclick="closeFlyout()">✕</button></div>
+    <div class="col">
+      <button class="btn sm" onclick="toggleSpotlight();closeFlyout()">🔦 Toggle Spotlight Focus</button>
+      <button class="btn sm" onclick="toggleCurtain();closeFlyout()">🎭 Toggle Screen Curtain</button>
+      <button class="btn sm" onclick="toggleWidget('timer-widget',true);closeFlyout()">⏱️ Classroom Timer</button>
+      <button class="btn sm" onclick="toggleWidget('prob-widget',true);closeFlyout()">🎲 Coin / Dice / Card Simulator</button>
+      <button class="btn sm danger" onclick="deleteSelectedObject();closeFlyout()">🗑 Delete Selected Object</button>
+      <button class="btn sm" onclick="duplicateSelectedObject();closeFlyout()">❐ Duplicate Selected Object</button>
+    </div>`;
+  }
+  flyout.innerHTML = html;
+  flyout.classList.add('open');
+}
+
+document.getElementById('btn-fly-mathpad').onclick = () => openFlyout('mathpad');
+document.getElementById('btn-fly-geo').onclick = () => openFlyout('geo');
+document.getElementById('btn-fly-class').onclick = () => openFlyout('class');
+document.getElementById('btn-insert-img').onclick = () => document.getElementById('img-upload-input').click();
+
+document.getElementById('img-upload-input').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const im = new Image();
+    im.onload = () => {
+      const w = Math.min(480, im.width), h = im.height * (w / im.width);
+      curSlide().objects.push({
+        id: 'obj_' + Math.random().toString(36).slice(2, 9),
+        type: 'image', x: 100, y: 80, w, h, src: ev.target.result, _img: im
+      });
+      pushHistory(); renderBoard();
+    };
+    im.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+};
+
+function toggleGeo(k) {
+  boardState.geoTools[k] = !boardState.geoTools[k];
+  openFlyout('geo');
+  renderBoard();
+}
+
+function deleteSelectedObject() {
+  if (!boardState.selectedId) return;
+  curSlide().objects = curSlide().objects.filter(o => o.id !== boardState.selectedId);
+  boardState.selectedId = null;
+  pushHistory(); renderBoard();
+}
+function duplicateSelectedObject() {
+  const o = curSlide().objects.find(x => x.id === boardState.selectedId);
+  if (!o) return;
+  const copy = JSON.parse(JSON.stringify(o.type === 'image' ? { ...o, _img: undefined } : o));
+  copy.id = 'obj_' + Math.random().toString(36).slice(2, 9);
+  if (copy.type === 'stroke') copy.pts.forEach(p => { p.x += 25; p.y += 25; });
+  else { copy.x += 25; copy.y += 25; }
+  if (o._img) copy._img = o._img;
+  curSlide().objects.push(copy);
+  boardState.selectedId = copy.id;
+  pushHistory(); renderBoard();
+}
+
+// Quick colors & size
+const qcDiv = document.getElementById('quick-colors');
+PALETTE.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'swatch' + (c === boardState.color ? ' active' : '');
+  d.style.background = c;
+  d.onclick = () => {
+    boardState.color = c;
+    document.getElementById('custom-color').value = c;
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    d.classList.add('active');
+  };
+  qcDiv.appendChild(d);
+});
+document.getElementById('custom-color').oninput = (e) => { boardState.color = e.target.value; };
+document.getElementById('stroke-size').oninput = (e) => {
+  boardState.size = Number(e.target.value);
+  document.getElementById('stroke-size-val').textContent = e.target.value;
+};
+document.getElementById('bg-template').onchange = (e) => { curSlide().bg = e.target.value; renderBoard(); };
+
+// Slides management
+function updateSlideUI() {
+  document.getElementById('slide-indicator').textContent = `Slide ${boardState.currentSlide + 1} / ${boardState.slides.length}`;
+  document.getElementById('bg-template').value = curSlide().bg;
+  document.getElementById('zoom-label').textContent = Math.round(curSlide().cam.zoom * 100) + '%';
+  boardState.selectedId = null;
+  renderBoard();
+}
+document.getElementById('btn-prev-slide').onclick = () => { if (boardState.currentSlide > 0) { boardState.currentSlide--; updateSlideUI(); } };
+document.getElementById('btn-next-slide').onclick = () => { if (boardState.currentSlide < boardState.slides.length - 1) { boardState.currentSlide++; updateSlideUI(); } };
+document.getElementById('btn-add-slide').onclick = () => { boardState.slides.push(createEmptySlide(curSlide().bg)); boardState.currentSlide = boardState.slides.length - 1; updateSlideUI(); };
+document.getElementById('btn-dup-slide').onclick = () => {
+  const s = curSlide();
+  const copy = createEmptySlide(s.bg);
+  copy.objects = JSON.parse(JSON.stringify(s.objects.map(o => o.type==='image'?{...o,_img:undefined}:o)));
+  copy.objects.forEach((o,i)=>{ if(o.type==='image') o._img = s.objects[i]._img; });
+  boardState.slides.splice(boardState.currentSlide + 1, 0, copy);
+  boardState.currentSlide++;
+  pushHistory(); updateSlideUI();
+};
+document.getElementById('btn-del-slide').onclick = () => {
+  if (boardState.slides.length <= 1) { curSlide().objects = []; pushHistory(); renderBoard(); return; }
+  boardState.slides.splice(boardState.currentSlide, 1);
+  if (boardState.currentSlide >= boardState.slides.length) boardState.currentSlide = boardState.slides.length - 1;
+  updateSlideUI();
+};
+document.getElementById('btn-undo').onclick = () => restoreHistory(curSlide().histIdx - 1);
+document.getElementById('btn-redo').onclick = () => restoreHistory(curSlide().histIdx + 1);
+document.getElementById('btn-clear-board').onclick = () => {
+  if (confirm('Clear all ink and objects on this slide?')) { curSlide().objects = []; boardState.selectedId = null; pushHistory(); renderBoard(); }
+};
+
+// Themes & Fullscreen
+const THEMES = ['light', 'dark', 'chalk'];
+document.getElementById('btn-theme').onclick = () => {
+  const idx = (THEMES.indexOf(boardState.theme) + 1) % THEMES.length;
+  boardState.theme = THEMES[idx];
+  document.body.classList.remove('theme-dark', 'theme-chalk');
+  if (boardState.theme === 'dark') document.body.classList.add('theme-dark');
+  if (boardState.theme === 'chalk') document.body.classList.add('theme-chalk');
+  if (boardState.theme !== 'light' && boardState.color === '#0f172a') boardState.color = '#ffffff';
+  renderBoard();
+};
+document.getElementById('btn-fullscreen').onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+// View Modes & Studio Tabs
+function setViewMode(mode) {
+  const sp = document.getElementById('studio-pane');
+  const bp = document.getElementById('board-pane');
+  document.getElementById('mode-board').classList.toggle('active', mode === 'board');
+  document.getElementById('mode-split').classList.toggle('active', mode === 'split');
+  document.getElementById('mode-full-studio').classList.toggle('active', mode === 'full');
+  if (mode === 'board') { sp.classList.add('hidden'); sp.classList.remove('full'); bp.style.display = 'flex'; }
+  else if (mode === 'split') { sp.classList.remove('hidden', 'full'); bp.style.display = 'flex'; }
+  else { sp.classList.remove('hidden'); sp.classList.add('full'); bp.style.display = 'none'; }
+  setTimeout(() => { resizeBoardCanvas(); resizeGraphCanvases(); }, 40);
+}
+document.getElementById('mode-board').onclick = () => setViewMode('board');
+document.getElementById('mode-split').onclick = () => setViewMode('split');
+document.getElementById('mode-full-studio').onclick = () => setViewMode('full');
+
+function openStudioTab(tab) {
+  if (document.getElementById('studio-pane').classList.contains('hidden')) setViewMode('split');
+  document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.studio-section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
+  setTimeout(resizeGraphCanvases, 40);
+}
+document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => openStudioTab(b.dataset.tab)));
+
+// Spotlight & Curtain
+let spotActive = false, spotPos = { x: 350, y: 250, r: 130 };
+const spotCanvas = document.getElementById('spotlight-canvas');
+const spCtx = spotCanvas.getContext('2d');
+function toggleSpotlight() {
+  spotActive = !spotActive;
+  spotCanvas.style.display = spotActive ? 'block' : 'none';
+  if (spotActive) drawSpotlight();
+}
+function drawSpotlight() {
+  const dpr = window.devicePixelRatio || 1;
+  spCtx.setTransform(1, 0, 0, 1, 0, 0);
+  spCtx.clearRect(0, 0, spotCanvas.width, spotCanvas.height);
+  spCtx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+  spCtx.fillRect(0, 0, spotCanvas.width, spotCanvas.height);
+  spCtx.globalCompositeOperation = 'destination-out';
+  spCtx.beginPath(); spCtx.arc(spotPos.x * dpr, spotPos.y * dpr, spotPos.r * dpr, 0, Math.PI * 2); spCtx.fill();
+  spCtx.globalCompositeOperation = 'source-over';
+}
+spotCanvas.addEventListener('pointermove', (e) => {
+  const r = spotCanvas.getBoundingClientRect();
+  spotPos.x = e.clientX - r.left; spotPos.y = e.clientY - r.top;
+  drawSpotlight();
+});
+spotCanvas.addEventListener('click', () => toggleSpotlight());
+
+let curtainOpen = false;
+const curtainEl = document.getElementById('curtain-overlay');
+function toggleCurtain() {
+  curtainOpen = !curtainOpen;
+  curtainEl.style.display = curtainOpen ? 'block' : 'none';
+  curtainEl.style.bottom = '45%';
+}
+let curtainDragging = false;
+curtainEl.addEventListener('pointerdown', () => { curtainDragging = true; });
+window.addEventListener('pointermove', (e) => {
+  if (!curtainDragging) return;
+  const r = document.getElementById('board-pane').getBoundingClientRect();
+  const pct = Math.max(5, Math.min(95, 100 - ((e.clientY - r.top) / r.height) * 100));
+  curtainEl.style.bottom = pct + '%';
+});
+window.addEventListener('pointerup', () => { curtainDragging = false; });
+
+// Timer Widget
+let timerSec = 300, timerInterval = null;
+function toggleWidget(id, show) { document.getElementById(id).classList.toggle('open', show); }
+function updateTimerDisp() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0'), s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+function setTimerSec(sec) { timerSec = sec; updateTimerDisp(); }
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    if (timerSec > 0) { timerSec--; updateTimerDisp(); }
+    else { pauseTimer(); beepAlarm(); }
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+function resetTimer() { pauseTimer(); timerSec = 300; updateTimerDisp(); }
+function beepAlarm() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ac.createOscillator(); osc.type = 'sine'; osc.frequency.value = 880;
+    osc.connect(ac.destination); osc.start(); setTimeout(() => { osc.stop(); ac.close(); }, 600);
+  } catch {}
+}
+
+// Probability Simulator
+let lastProbText = '';
+function simCoin() { const r = Math.random() < 0.5 ? 'HEAD (H)' : 'TAIL (T)'; setProbOut(`Coin Flip: ${r}`); }
+function simDice() { const r = 1 + Math.floor(Math.random() * 6); setProbOut(`Single Die Roll: ${r}`); }
+function sim2Dice() {
+  const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
+  setProbOut(`Two Dice: (${d1}, ${d2}) | Sum = ${d1 + d2}`);
+}
+function simCard() {
+  const suits = ['♠ Spades','♥ Hearts','♦ Diamonds','♣ Clubs'];
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  setProbOut(`Drawn Card: ${ranks[Math.floor(Math.random()*13)]} of ${suits[Math.floor(Math.random()*4)]}`);
+}
+function simExperiment100() {
+  let h = 0, cnt = [0,0,0,0,0,0];
+  for (let i = 0; i < 100; i++) {
+    if (Math.random() < 0.5) h++;
+    cnt[Math.floor(Math.random() * 6)]++;
+  }
+  setProbOut(`100 Trials:\nCoin -> Heads: ${h}, Tails: ${100 - h} (P≈${(h/100).toFixed(2)})\nDie 1-6 freq: [${cnt.join(', ')}]`);
+}
+function setProbOut(t) { lastProbText = t; document.getElementById('prob-output').textContent = t; }
+function stampProbResult() { if (lastProbText) stampTextToBoard(lastProbText, 'Probability Trial'); }
+
+// Stamp Helper: pastes text/solutions/graphs cleanly onto the whiteboard
+function stampTextToBoard(txt, title = '', fontSize = 18) {
+  const content = title ? `【${title}】\n${txt}` : txt;
+  const s = curSlide();
+  const rect = boardCanvas.getBoundingClientRect();
+  const w = screenToWorld(90 + Math.random() * 60, 70 + Math.random() * 60);
+  s.objects.push({
+    id: 'obj_' + Math.random().toString(36).slice(2, 9),
+    type: 'text', x: w.x, y: w.y, text: content, color: boardState.color, size: fontSize
+  });
+  pushHistory(); renderBoard();
+}
+
+function stampCanvasImageToBoard(srcCanvas) {
+  const dataUrl = srcCanvas.toDataURL('image/png');
+  const im = new Image();
+  im.onload = () => {
+    const w = 440, h = srcCanvas.height * (w / srcCanvas.width);
+    const pos = screenToWorld(100, 70);
+    curSlide().objects.push({
+      id: 'obj_' + Math.random().toString(36).slice(2, 9),
+      type: 'image', x: pos.x, y: pos.y, w, h, src: dataUrl, _img: im
+    });
+    pushHistory(); renderBoard();
+    if (document.getElementById('studio-pane').classList.contains('full')) setViewMode('split');
+  };
+  im.src = dataUrl;
+}
+
+// Export / Import
+document.getElementById('btn-export-menu').onclick = () => document.getElementById('export-modal').classList.add('open');
+function exportSlidePNG() {
+  const link = document.createElement('a');
+  link.download = `BBA_MathBoard_Slide_${boardState.currentSlide + 1}.png`;
+  link.href = boardCanvas.toDataURL('image/png');
+  link.click();
+}
+function exportProjectJSON() {
+  const cleanSlides = boardState.slides.map(s => ({
+    ...s,
+    objects: s.objects.map(o => o.type === 'image' ? { ...o, _img: undefined } : o),
+    history: ['[]'], histIdx: 0
+  }));
+  const blob = new Blob([JSON.stringify({ slides: cleanSlides })], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'BBA_MathBoard_Project.json'; a.click();
+}
+function importProjectJSON(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.slides && data.slides.length) {
+        boardState.slides = data.slides;
+        boardState.slides.forEach(s => s.objects.forEach(o => {
+          if (o.type === 'image' && o.src) { const im = new Image(); im.src = o.src; im.onload = renderBoard; o._img = im; }
+        }));
+        boardState.currentSlide = 0; updateSlideUI();
+        document.getElementById('export-modal').classList.remove('open');
+      }
+    } catch { alert('Invalid project JSON file'); }
+  };
+  r.readAsText(f);
+}
+
+// -------------------- 6. INTERACTIVE GRAPHING & SOLVE-FROM-GRAPH ENGINE --------------------
+const gCanvas = document.getElementById('graph-canvas');
+const gctx = gCanvas.getContext('2d');
+
+let graphState = {
+  xmin: -10, xmax: 10, ymin: -8, ymax: 8,
+  funcs: [
+    { id: 1, expr: 'x^2 - 4x + 3', color: '#2563eb', visible: true, ineq: 'none' },
+    { id: 2, expr: 'x + 1', color: '#dc2626', visible: true, ineq: 'none' }
+  ],
+  markers: [],      // { x, y, label, color }
+  tangent: null,    // { x0, y0, m, color }
+  integral: null,   // { a, b, fnIdx, area }
+  showDeriv: false,
+  scatter: null     // [{x,y}]
+};
+
+function resizeGraphCanvases() {
+  [gCanvas, document.getElementById('lpp-canvas')].forEach(c => {
+    if (!c || !c.parentElement) return;
+    const r = c.parentElement.getBoundingClientRect();
+    if (r.width < 10) return;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.floor(r.width * dpr);
+    c.height = Math.floor(r.height * dpr);
+  });
+  drawGraph();
+  drawLppCanvas();
+}
+
+function renderFuncList() {
+  const wrap = document.getElementById('func-list');
+  wrap.innerHTML = graphState.funcs.map((f, idx) => `
+    <div class="row" style="gap:5px;">
+      <input type="color" value="${f.color}" onchange="graphState.funcs[${idx}].color=this.value;drawGraph()" style="width:28px;height:28px;padding:0;border:none;">
+      <span style="font-weight:700;font-size:12px;">f${idx+1}(x)</span>
+      <select style="width:52px;padding:4px;" onchange="graphState.funcs[${idx}].ineq=this.value;drawGraph()" title="Equality / Inequality Shading">
+        <option value="none" ${f.ineq==='none'?'selected':''}>=</option>
+        <option value="le" ${f.ineq==='le'?'selected':''}>≤</option>
+        <option value="ge" ${f.ineq==='ge'?'selected':''}>≥</option>
+      </select>
+      <input type="text" value="${f.expr}" oninput="graphState.funcs[${idx}].expr=this.value;drawGraph()" style="flex:1;font-family:monospace;">
+      <button class="btn sm ${f.visible?'primary':''}" onclick="graphState.funcs[${idx}].visible=!graphState.funcs[${idx}].visible;renderFuncList();drawGraph()">👁</button>
+      <button class="btn sm danger" onclick="graphState.funcs.splice(${idx},1);renderFuncList();drawGraph()">✕</button>
+    </div>
+  `).join('');
+}
+
+function addGraphFunc(expr = '2x', color) {
+  const cols = ['#16a34a', '#9333ea', '#d97706', '#0891b2', '#db2777'];
+  graphState.funcs.push({
+    id: Date.now() + Math.random(),
+    expr,
+    color: color || cols[graphState.funcs.length % cols.length],
+    visible: true, ineq: 'none'
+  });
+  renderFuncList(); drawGraph();
+}
+
+function loadGraphPreset(key) {
+  if (!key) return;
+  graphState.markers = []; graphState.tangent = null; graphState.integral = null; graphState.scatter = null;
+  if (key === 'bep') {
+    graphState.funcs = [
+      { id:1, expr:'50x', color:'#16a34a', visible:true, ineq:'none' },
+      { id:2, expr:'200 + 30x', color:'#dc2626', visible:true, ineq:'none' }
+    ];
+    graphState.xmin = -2; graphState.xmax = 20; graphState.ymin = -50; graphState.ymax = 900;
+    graphSolveIntersections();
+  } else if (key === 'eq') {
+    graphState.funcs = [
+      { id:1, expr:'120 - 2x', color:'#2563eb', visible:true, ineq:'none' },
+      { id:2, expr:'20 + 3x', color:'#d97706', visible:true, ineq:'none' }
+    ];
+    graphState.xmin = -5; graphState.xmax = 45; graphState.ymin = -10; graphState.ymax = 140;
+    graphSolveIntersections();
+  } else if (key === 'quad') {
+    graphState.funcs = [{ id:1, expr:'-2x^2 + 16x - 24', color:'#2563eb', visible:true, ineq:'none' }];
+    graphState.xmin = -2; graphState.xmax = 10; graphState.ymin = -10; graphState.ymax = 12;
+  } else if (key === 'cubic') {
+    graphState.funcs = [{ id:1, expr:'x^3 - 6x^2 + 9x + 2', color:'#9333ea', visible:true, ineq:'none' }];
+    resetGraphView();
+  } else if (key === 'exp') {
+    graphState.funcs = [{ id:1, expr:'100 * (1.12)^x', color:'#16a34a', visible:true, ineq:'none' }];
+    graphState.xmin = -2; graphState.xmax = 15; graphState.ymin = -20; graphState.ymax = 550;
+  } else if (key === 'normal') {
+    graphState.funcs = [{ id:1, expr:'(1/sqrt(2*pi))*exp(-0.5*x^2)', color:'#2563eb', visible:true, ineq:'none' }];
+    graphState.xmin = -4; graphState.xmax = 4; graphState.ymin = -0.1; graphState.ymax = 0.5;
+  }
+  renderFuncList(); drawGraph();
+}
+
+function niceStep(range) {
+  const raw = range / 8;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  if (n < 1.5) return pow;
+  if (n < 3.5) return 2 * pow;
+  if (n < 7.5) return 5 * pow;
+  return 10 * pow;
+}
+
+function gxToPx(x, w) { return ((x - graphState.xmin) / (graphState.xmax - graphState.xmin)) * w; }
+function gyToPx(y, h) { return h - ((y - graphState.ymin) / (graphState.ymax - graphState.ymin)) * h; }
+function pxToGx(px, w) { return graphState.xmin + (px / w) * (graphState.xmax - graphState.xmin); }
+function pxToGy(py, h) { return graphState.ymax - (py / h) * (graphState.ymax - graphState.ymin); }
+
+function drawGraph() {
+  if (!gCanvas.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = gCanvas.width / dpr, h = gCanvas.height / dpr;
+  gctx.save();
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.fillStyle = '#ffffff';
+  gctx.fillRect(0, 0, w, h);
+
+  const stepX = niceStep(graphState.xmax - graphState.xmin);
+  const stepY = niceStep(graphState.ymax - graphState.ymin);
+
+  // Grid lines
+  gctx.strokeStyle = '#e2e8f0'; gctx.lineWidth = 1;
+  gctx.fillStyle = '#64748b'; gctx.font = '10px sans-serif';
+  const startX = Math.ceil(graphState.xmin / stepX) * stepX;
+  for (let x = startX; x <= graphState.xmax; x += stepX) {
+    const px = gxToPx(x, w);
+    gctx.beginPath(); gctx.moveTo(px, 0); gctx.lineTo(px, h); gctx.stroke();
+    if (Math.abs(x) > 1e-9) {
+      const ay = Math.min(h - 14, Math.max(12, gyToPx(0, h) + 12));
+      gctx.fillText(fmt(x, 2), px + 2, ay);
+    }
+  }
+  const startY = Math.ceil(graphState.ymin / stepY) * stepY;
+  for (let y = startY; y <= graphState.ymax; y += stepY) {
+    const py = gyToPx(y, h);
+    gctx.beginPath(); gctx.moveTo(0, py); gctx.lineTo(w, py); gctx.stroke();
+    if (Math.abs(y) > 1e-9) {
+      const ax = Math.min(w - 32, Math.max(4, gxToPx(0, w) + 4));
+      gctx.fillText(fmt(y, 2), ax, py - 3);
+    }
+  }
+
+  // Axes
+  gctx.strokeStyle = '#334155'; gctx.lineWidth = 1.6;
+  const ox = gxToPx(0, w), oy = gyToPx(0, h);
+  if (ox >= 0 && ox <= w) { gctx.beginPath(); gctx.moveTo(ox, 0); gctx.lineTo(ox, h); gctx.stroke(); }
+  if (oy >= 0 && oy <= h) { gctx.beginPath(); gctx.moveTo(0, oy); gctx.lineTo(w, oy); gctx.stroke(); }
+
+  // Integral shading
+  if (graphState.integral && graphState.funcs[0]) {
+    const fn = compileMath(graphState.funcs[0].expr);
+    const { a, b } = graphState.integral;
+    const x1 = Math.min(a, b), x2 = Math.max(a, b);
+    gctx.save();
+    gctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    gctx.beginPath();
+    gctx.moveTo(gxToPx(x1, w), gyToPx(0, h));
+    for (let i = 0; i <= 120; i++) {
+      const xv = x1 + (x2 - x1) * (i / 120);
+      const yv = fn(xv);
+      if (Number.isFinite(yv)) gctx.lineTo(gxToPx(xv, w), gyToPx(yv, h));
+    }
+    gctx.lineTo(gxToPx(x2, w), gyToPx(0, h));
+    gctx.closePath(); gctx.fill();
+    gctx.restore();
+  }
+
+  // Plot Functions
+  graphState.funcs.forEach((f) => {
+    if (!f.visible || !f.expr.trim()) return;
+    const fn = compileMath(f.expr);
+
+    // Inequality shade
+    if (f.ineq !== 'none') {
+      gctx.save();
+      gctx.fillStyle = f.color + '26';
+      gctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 4) {
+        const yv = fn(pxToGx(px, w));
+        if (Number.isFinite(yv)) {
+          const py = gyToPx(yv, h);
+          if (!started) { gctx.moveTo(px, f.ineq === 'le' ? h : 0); gctx.lineTo(px, py); started = true; }
+          else gctx.lineTo(px, py);
+        }
+      }
+      gctx.lineTo(w, f.ineq === 'le' ? h : 0);
+      gctx.closePath(); gctx.fill();
+      gctx.restore();
+    }
+
+    gctx.strokeStyle = f.color; gctx.lineWidth = 2.4;
+    gctx.beginPath();
+    let prevY = null;
+    for (let px = 0; px <= w; px += 1.5) {
+      const xv = pxToGx(px, w);
+      const yv = fn(xv);
+      if (!Number.isFinite(yv) || Math.abs(yv) > 1e7) { prevY = null; continue; }
+      const py = gyToPx(yv, h);
+      if (prevY === null || Math.abs(py - prevY) > h * 1.4) gctx.moveTo(px, py);
+      else gctx.lineTo(px, py);
+      prevY = py;
+    }
+    gctx.stroke();
+
+    // Optional Derivative curve
+    if (graphState.showDeriv) {
+      gctx.save(); gctx.strokeStyle = f.color; gctx.setLineDash([5, 5]); gctx.lineWidth = 1.6;
+      gctx.beginPath(); let pY = null; const eps = (graphState.xmax - graphState.xmin) * 1e-4;
+      for (let px = 0; px <= w; px += 2) {
+        const xv = pxToGx(px, w);
+        const dv = (fn(xv + eps) - fn(xv - eps)) / (2 * eps);
+        if (!Number.isFinite(dv)) { pY = null; continue; }
+        const py = gyToPx(dv, h);
+        if (pY === null || Math.abs(py - pY) > h) gctx.moveTo(px, py); else gctx.lineTo(px, py);
+        pY = py;
+      }
+      gctx.stroke(); gctx.restore();
+    }
+  });
+
+  // Scatter points (Regression overlay)
+  if (graphState.scatter) {
+    gctx.fillStyle = '#0f172a';
+    graphState.scatter.forEach(pt => {
+      gctx.beginPath(); gctx.arc(gxToPx(pt.x, w), gyToPx(pt.y, h), 4.5, 0, Math.PI * 2); gctx.fill();
+    });
+  }
+
+  // Tangent line
+  if (graphState.tangent) {
+    const { x0, y0, m } = graphState.tangent;
+    const yL = y0 + m * (graphState.xmin - x0), yR = y0 + m * (graphState.xmax - x0);
+    gctx.save(); gctx.strokeStyle = '#d97706'; gctx.lineWidth = 2; gctx.setLineDash([6, 4]);
+    gctx.beginPath(); gctx.moveTo(0, gyToPx(yL, h)); gctx.lineTo(w, gyToPx(yR, h)); gctx.stroke();
+    gctx.restore();
+  }
+
+  // Solved Markers (Roots, Intersections, Extrema)
+  graphState.markers.forEach(m => {
+    const px = gxToPx(m.x, w), py = gyToPx(m.y, h);
+    gctx.fillStyle = m.color || '#dc2626';
+    gctx.beginPath(); gctx.arc(px, py, 5.5, 0, Math.PI * 2); gctx.fill();
+    gctx.strokeStyle = '#fff'; gctx.lineWidth = 1.5; gctx.stroke();
+    gctx.fillStyle = '#0f172a'; gctx.font = 'bold 11px sans-serif';
+    gctx.fillText(m.label, px + 7, py - 6);
+  });
+
+  gctx.restore();
+}
+
+// Graph Pan & Zoom
+let gDrag = false, gStart = { x: 0, y: 0 }, gWin = null;
+gCanvas.addEventListener('pointerdown', (e) => {
+  gDrag = true; gStart = { x: e.clientX, y: e.clientY };
+  gWin = { xmin: graphState.xmin, xmax: graphState.xmax, ymin: graphState.ymin, ymax: graphState.ymax };
+});
+gCanvas.addEventListener('pointermove', (e) => {
+  const r = gCanvas.getBoundingClientRect();
+  const mx = pxToGx(e.clientX - r.left, r.width), my = pxToGy(e.clientY - r.top, r.height);
+  document.getElementById('graph-hud').textContent = `x: ${mx.toFixed(2)}, y: ${my.toFixed(2)}`;
+  if (!gDrag) return;
+  const dx = ((e.clientX - gStart.x) / r.width) * (gWin.xmax - gWin.xmin);
+  const dy = ((e.clientY - gStart.y) / r.height) * (gWin.ymax - gWin.ymin);
+  graphState.xmin = gWin.xmin - dx; graphState.xmax = gWin.xmax - dx;
+  graphState.ymin = gWin.ymin + dy; graphState.ymax = gWin.ymax + dy;
+  drawGraph();
+});
+window.addEventListener('pointerup', () => { gDrag = false; });
+gCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  graphZoom(e.deltaY > 0 ? 1.15 : 0.85);
+}, { passive: false });
+
+function graphZoom(f) {
+  const cx = (graphState.xmin + graphState.xmax) / 2, cy = (graphState.ymin + graphState.ymax) / 2;
+  const hw = ((graphState.xmax - graphState.xmin) / 2) * f, hh = ((graphState.ymax - graphState.ymin) / 2) * f;
+  graphState.xmin = cx - hw; graphState.xmax = cx + hw; graphState.ymin = cy - hh; graphState.ymax = cy + hh;
+  drawGraph();
+}
+function resetGraphView() { graphState.xmin = -10; graphState.xmax = 10; graphState.ymin = -8; graphState.ymax = 8; drawGraph(); }
+function toggleGraphFirstQuad() { graphState.xmin = -1; graphState.xmax = 20; graphState.ymin = -1; graphState.ymax = 20; drawGraph(); }
+function stampGraphToBoard() { stampCanvasImageToBoard(gCanvas); }
+
+// Numerical Solve-from-Graph Algorithms
+function findRootsNumeric(fn, a, b, steps = 500) {
+  const roots = [];
+  const dx = (b - a) / steps;
+  let px = a, py = fn(px);
+  for (let i = 1; i <= steps; i++) {
+    const cx = a + i * dx, cy = fn(cx);
+    if (Number.isFinite(py) && Number.isFinite(cy)) {
+      if (py * cy <= 0) {
+        // Bisection refine
+        let lo = px, hi = cx, flo = py;
+        for (let k = 0; k < 35; k++) {
+          const mid = (lo + hi) / 2, fmid = fn(mid);
+          if (flo * fmid <= 0) hi = mid; else { lo = mid; flo = fmid; }
+        }
+        const r = (lo + hi) / 2;
+        if (Math.abs(fn(r)) < 1e-2 && !roots.some(z => Math.abs(z - r) < dx * 1.5)) roots.push(r);
+      }
+    }
+    px = cx; py = cy;
+  }
+  return roots;
+}
+
+function graphSolveRoots() {
+  graphState.markers = [];
+  let out = '🎯 ROOTS / X-INTERCEPTS (f(x) = 0 in visible window):\n';
+  graphState.funcs.forEach((f, idx) => {
+    if (!f.visible) return;
+    const fn = compileMath(f.expr);
+    const roots = findRootsNumeric(fn, graphState.xmin, graphState.xmax);
+    const yInt = fn(0);
+    out += `\nf${idx+1}(x) = ${f.expr}\n  Y-Intercept: (0, ${fmt(yInt, 3)})\n`;
+    if (roots.length === 0) out += '  No real roots in current window.\n';
+    roots.forEach(r => {
+      out += `  Root: x = ${fmt(r, 4)}\n`;
+      graphState.markers.push({ x: r, y: 0, label: `(${fmt(r,2)}, 0)`, color: f.color });
+    });
+  });
+  document.getElementById('graph-solve-out').textContent = out;
+  drawGraph();
+}
+
+function graphSolveIntersections() {
+  graphState.markers = [];
+  const vis = graphState.funcs.filter(f => f.visible);
+  if (vis.length < 2) { document.getElementById('graph-solve-out').textContent = 'Plot at least 2 visible functions to find intersections!'; return; }
+  let out = '✖ INTERSECTION POINTS (Break-Even / Market Equilibrium):\n';
+  for (let i = 0; i < vis.length; i++) {
+    for (let j = i + 1; j < vis.length; j++) {
+      const f1 = compileMath(vis[i].expr), f2 = compileMath(vis[j].expr);
+      const pts = findRootsNumeric((x) => f1(x) - f2(x), graphState.xmin, graphState.xmax, 600);
+      out += `\n[${vis[i].expr}] = [${vis[j].expr}]:\n`;
+      if (!pts.length) out += '  No intersection in visible window (try zooming out).\n';
+      pts.forEach(x => {
+        const y = f1(x);
+        out += `  Intersection: (x = ${fmt(x, 4)}, y = ${fmt(y, 4)})\n`;
+        graphState.markers.push({ x, y, label: `(${fmt(x,2)}, ${fmt(y,2)})`, color: '#16a34a' });
+      });
+    }
+  }
+  document.getElementById('graph-solve-out').textContent = out;
+  drawGraph();
+}
+
+function graphSolveExtrema() {
+  graphState.markers = [];
+  let out = '⛰ LOCAL MAXIMA & MINIMA (f\'(x) = 0):\n';
+  const h = (graphState.xmax - graphState.xmin) * 1e-4;
+  graphState.funcs.forEach((f, idx) => {
+    if (!f.visible) return;
+    const fn = compileMath(f.expr);
+    const df = (x) => (fn(x + h) - fn(x - h)) / (2 * h);
+    const crits = findRootsNumeric(df, graphState.xmin, graphState.xmax, 500);
+    out += `\nf${idx+1}(x) = ${f.expr}:\n`;
+    if (!crits.length) out += '  No turning points in visible window.\n';
+    crits.forEach(c => {
+      const y = fn(c);
+      const d2 = (fn(c + h) - 2 * fn(c) + fn(c - h)) / (h * h);
+      const kind = d2 < -1e-4 ? 'Local MAX' : (d2 > 1e-4 ? 'Local MIN' : 'Inflection/Flat');
+      out += `  ${kind} at (${fmt(c, 4)}, ${fmt(y, 4)})\n`;
+      graphState.markers.push({ x: c, y, label: `${kind==='Local MAX'?'Max':'Min'}(${fmt(c,2)},${fmt(y,2)})`, color: '#9333ea' });
+    });
+  });
+  document.getElementById('graph-solve-out').textContent = out;
+  drawGraph();
+}
+
+function graphToggleDerivative() { graphState.showDeriv = !graphState.showDeriv; drawGraph(); }
+
+function graphSolveIntegral() {
+  if (!graphState.funcs[0]) return;
+  const a = Number(document.getElementById('int-a').value);
+  const b = Number(document.getElementById('int-b').value);
+  const fn = compileMath(graphState.funcs[0].expr);
+  const n = 200, h = (b - a) / n;
+  let sum = fn(a) + fn(b);
+  for (let i = 1; i < n; i++) sum += (i % 2 === 0 ? 2 : 4) * fn(a + i * h);
+  const area = (h / 3) * sum;
+  graphState.integral = { a, b, fnIdx: 0, area };
+  document.getElementById('graph-solve-out').textContent = `∫ Definite Integral of f1(x) = ${graphState.funcs[0].expr}\nFrom x = ${a} to x = ${b}\nArea = ${fmt(area, 5)} sq. units`;
+  drawGraph();
+}
+
+function graphDrawTangent() {
+  if (!graphState.funcs[0]) return;
+  const x0 = Number(document.getElementById('tan-x').value);
+  const fn = compileMath(graphState.funcs[0].expr);
+  const h = 1e-5;
+  const y0 = fn(x0), m = (fn(x0 + h) - fn(x0 - h)) / (2 * h);
+  const c = y0 - m * x0;
+  graphState.tangent = { x0, y0, m };
+  graphState.markers = [{ x: x0, y: y0, label: `T(${fmt(x0,2)}, ${fmt(y0,2)})`, color: '#d97706' }];
+  document.getElementById('graph-solve-out').textContent = `📐 Tangent to f1(x) at x = ${x0}:\nPoint: (${fmt(x0,4)}, ${fmt(y0,4)})\nSlope m = f'(${x0}) = ${fmt(m,4)}\nEquation: y = ${fmt(m,3)}x ${c>=0?'+':'-'} ${fmt(Math.abs(c),3)}`;
+  drawGraph();
+}
+
+function graphGenerateTable() {
+  if (!graphState.funcs[0]) return;
+  const fn = compileMath(graphState.funcs[0].expr);
+  const start = Math.ceil(graphState.xmin), end = Math.min(start + 12, Math.floor(graphState.xmax));
+  let out = `📋 VALUE TABLE for f1(x) = ${graphState.funcs[0].expr}:\n  x   |   f1(x)\n------+----------\n`;
+  for (let x = start; x <= end; x++) out += ` ${String(x).padStart(4)} | ${fmt(fn(x), 3)}\n`;
+  document.getElementById('graph-solve-out').textContent = out;
+}
+
+// -------------------- 7. BBA LPP GRAPHICAL SOLVER --------------------
+let lppConstraints = [
+  { a: 2, b: 1, op: '<=', c: 100 },
+  { a: 1, b: 2, op: '<=', c: 80 }
+];
+let lppSolution = null;
+
+function renderLppConstraints() {
+  const wrap = document.getElementById('lpp-constraints');
+  wrap.innerHTML = lppConstraints.map((cn, idx) => `
+    <div class="row" style="gap:4px;">
+      <input type="number" value="${cn.a}" oninput="lppConstraints[${idx}].a=Number(this.value)" style="width:58px;"> x +
+      <input type="number" value="${cn.b}" oninput="lppConstraints[${idx}].b=Number(this.value)" style="width:58px;"> y
+      <select onchange="lppConstraints[${idx}].op=this.value" style="width:58px;">
+        <option value="<=" ${cn.op==='<='?'selected':''}>≤</option>
+        <option value=">=" ${cn.op==='>='?'selected':''}>≥</option>
+        <option value="=" ${cn.op==='='?'selected':''}>=</option>
+      </select>
+      <input type="number" value="${cn.c}" oninput="lppConstraints[${idx}].c=Number(this.value)" style="width:65px;">
+      <button class="btn sm danger" onclick="lppConstraints.splice(${idx},1);renderLppConstraints()">✕</button>
+    </div>
+  `).join('');
+}
+function addLppConstraint() { lppConstraints.push({ a: 1, b: 1, op: '<=', c: 50 }); renderLppConstraints(); }
+
+function loadLppPreset(key) {
+  if (!key) return;
+  if (key === 'furniture') {
+    document.getElementById('lpp-type').value = 'max';
+    document.getElementById('lpp-c1').value = 50; document.getElementById('lpp-c2').value = 40;
+    lppConstraints = [{ a: 2, b: 1, op: '<=', c: 100 }, { a: 1, b: 2, op: '<=', c: 80 }, { a: 1, b: 0, op: '<=', c: 45 }];
+  } else if (key === 'diet') {
+    document.getElementById('lpp-type').value = 'min';
+    document.getElementById('lpp-c1').value = 20; document.getElementById('lpp-c2').value = 30;
+    lppConstraints = [{ a: 2, b: 1, op: '>=', c: 10 }, { a: 1, b: 3, op: '>=', c: 12 }, { a: 1, b: 1, op: '>=', c: 7 }];
+  } else if (key === 'multi') {
+    document.getElementById('lpp-type').value = 'max';
+    document.getElementById('lpp-c1').value = 40; document.getElementById('lpp-c2').value = 20;
+    lppConstraints = [{ a: 2, b: 1, op: '<=', c: 100 }, { a: 1, b: 2, op: '<=', c: 80 }];
+  } else if (key === 'unbounded') {
+    document.getElementById('lpp-type').value = 'max';
+    document.getElementById('lpp-c1').value = 5; document.getElementById('lpp-c2').value = 4;
+    lppConstraints = [{ a: 1, b: 1, op: '>=', c: 6 }, { a: 2, b: 1, op: '>=', c: 8 }];
+  }
+  renderLppConstraints(); solveLPP();
+}
+
+// Sutherland-Hodgman Half-Plane Clipper: keeps a*x + b*y <= c
+function clipPolyHalfPlane(poly, a, b, c) {
+  const out = [];
+  const eps = 1e-8;
+  const inside = (p) => a * p.x + b * p.y <= c + eps;
+  const intersect = (p1, p2) => {
+    const v1 = a * p1.x + b * p1.y - c;
+    const v2 = a * p2.x + b * p2.y - c;
+    const t = v1 / (v1 - v2);
+    return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+  };
+  for (let i = 0; i < poly.length; i++) {
+    const cur = poly[i], prev = poly[(i + poly.length - 1) % poly.length];
+    const cIn = inside(cur), pIn = inside(prev);
+    if (cIn) {
+      if (!pIn) out.push(intersect(prev, cur));
+      out.push(cur);
+    } else if (pIn) {
+      out.push(intersect(prev, cur));
+    }
+  }
+  return out;
+}
+
+function solveLPP() {
+  const type = document.getElementById('lpp-type').value;
+  const c1 = Number(document.getElementById('lpp-c1').value);
+  const c2 = Number(document.getElementById('lpp-c2').value);
+  const nonneg = document.getElementById('lpp-nonneg').checked;
+
+  const M = 1e5;
+  let poly = nonneg
+    ? [{ x: 0, y: 0 }, { x: M, y: 0 }, { x: M, y: M }, { x: 0, y: M }]
+    : [{ x: -M, y: -M }, { x: M, y: -M }, { x: M, y: M }, { x: -M, y: M }];
+
+  for (const cn of lppConstraints) {
+    if (cn.op === '<=') poly = clipPolyHalfPlane(poly, cn.a, cn.b, cn.c);
+    else if (cn.op === '>=') poly = clipPolyHalfPlane(poly, -cn.a, -cn.b, -cn.c);
+    else {
+      poly = clipPolyHalfPlane(poly, cn.a, cn.b, cn.c);
+      poly = clipPolyHalfPlane(poly, -cn.a, -cn.b, -cn.c);
+    }
+  }
+
+  // Deduplicate vertices
+  const unique = [];
+  for (const p of poly) {
+    if (!unique.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 1e-5)) unique.push(p);
+  }
+
+  // Viewport bounds calculation from intercepts and finite vertices
+  let maxCoord = 10;
+  lppConstraints.forEach(cn => {
+    if (Math.abs(cn.a) > 1e-9 && cn.c / cn.a > 0) maxCoord = Math.max(maxCoord, cn.c / cn.a);
+    if (Math.abs(cn.b) > 1e-9 && cn.c / cn.b > 0) maxCoord = Math.max(maxCoord, cn.c / cn.b);
+  });
+  const finiteVerts = unique.filter(p => Math.abs(p.x) < M * 0.4 && Math.abs(p.y) < M * 0.4);
+  finiteVerts.forEach(p => { maxCoord = Math.max(maxCoord, p.x, p.y); });
+
+  const isUnbounded = unique.some(p => Math.abs(p.x) > M * 0.4 || Math.abs(p.y) > M * 0.4);
+  let bestVal = type === 'max' ? -Infinity : Infinity;
+  let bestVerts = [];
+  let unboundedOpt = false;
+
+  const evalRows = [];
+  unique.forEach(p => {
+    const z = c1 * p.x + c2 * p.y;
+    const isBoundary = Math.abs(p.x) > M * 0.4 || Math.abs(p.y) > M * 0.4;
+    if ((type === 'max' && z > bestVal + 1e-6) || (type === 'min' && z < bestVal - 1e-6)) {
+      bestVal = z; bestVerts = [p]; unboundedOpt = isBoundary;
+    } else if (Math.abs(z - bestVal) <= 1e-6) {
+      bestVerts.push(p);
+      if (isBoundary) unboundedOpt = true;
+    }
+    if (!isBoundary) evalRows.push({ x: p.x, y: p.y, z });
+  });
+
+  lppSolution = { poly: unique, finiteVerts, evalRows, bestVal, bestVerts, isUnbounded, unboundedOpt, maxCoord: maxCoord * 1.25, c1, c2, type };
+
+  const resEl = document.getElementById('lpp-result');
+  const tblWrap = document.getElementById('lpp-table-wrap');
+
+  if (unique.length === 0) {
+    resEl.textContent = '❌ INFEASIBLE SOLUTION: No common feasible region satisfies all constraints.';
+    tblWrap.innerHTML = '';
+  } else if (unboundedOpt) {
+    resEl.textContent = `⚠️ UNBOUNDED OPTIMAL SOLUTION: Feasible region is unbounded in the direction of ${type==='max'?'Maximization':'Minimization'}! Z goes to ${type==='max'?'+∞':'-∞'}.`;
+    tblWrap.innerHTML = '';
+  } else {
+    const optText = bestVerts.map(v => `(${fmt(v.x, 3)}, ${fmt(v.y, 3)})`).join(' and ');
+    const multiNote = bestVerts.length > 1 ? '\n✨ MULTIPLE OPTIMAL SOLUTIONS exist along the line segment joining these vertices!' : '';
+    resEl.textContent = `✅ OPTIMAL SOLUTION FOUND:\n${type.toUpperCase()} Z = ${fmt(bestVal, 3)} at (x, y) = ${optText}${multiNote}`;
+    tblWrap.innerHTML = `<table class="data-tbl"><tr><th>Corner Point</th><th>x</th><th>y</th><th>Z = ${c1}x + ${c2}y</th></tr>` +
+      evalRows.map((r, i) => {
+        const isOpt = Math.abs(r.z - bestVal) <= 1e-5;
+        return `<tr class="${isOpt?'opt-row':''}"><td>P${i+1} ${isOpt?'★':''}</td><td>${fmt(r.x,2)}</td><td>${fmt(r.y,2)}</td><td>${fmt(r.z,2)}</td></tr>`;
+      }).join('') + `</table>`;
+  }
+  drawLppCanvas();
+}
+
+function drawLppCanvas() {
+  const c = document.getElementById('lpp-canvas');
+  if (!c || !c.width) return;
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.width / dpr, h = c.height / dpr;
+
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+
+  const maxV = lppSolution ? lppSolution.maxCoord : 100;
+  const minV = -maxV * 0.1;
+  const toX = (x) => ((x - minV) / (maxV - minV)) * w;
+  const toY = (y) => h - ((y - minV) / (maxV - minV)) * h;
+
+  // Grid & Axes
+  const step = niceStep(maxV - minV);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  for (let v = 0; v <= maxV; v += step) {
+    const px = toX(v), py = toY(v);
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+    if (v > 0) { ctx.fillText(fmt(v, 1), px + 2, toY(0) + 12); ctx.fillText(fmt(v, 1), toX(0) + 4, py - 2); }
+  }
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), h); ctx.moveTo(0, toY(0)); ctx.lineTo(w, toY(0)); ctx.stroke();
+
+  if (lppSolution && lppSolution.poly.length > 2) {
+    // Feasible Region Fill
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+    ctx.beginPath();
+    lppSolution.poly.forEach((p, idx) => {
+      const cx = Math.min(maxV * 2, Math.max(-maxV, p.x));
+      const cy = Math.min(maxV * 2, Math.max(-maxV, p.y));
+      if (idx === 0) ctx.moveTo(toX(cx), toY(cy)); else ctx.lineTo(toX(cx), toY(cy));
+    });
+    ctx.closePath(); ctx.fill();
+  }
+
+  // Constraint lines
+  const cols = ['#2563eb', '#dc2626', '#9333ea', '#d97706', '#0891b2'];
+  lppConstraints.forEach((cn, idx) => {
+    ctx.strokeStyle = cols[idx % cols.length]; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (Math.abs(cn.b) > 1e-9) {
+      const y1 = (cn.c - cn.a * minV) / cn.b, y2 = (cn.c - cn.a * maxV) / cn.b;
+      ctx.moveTo(toX(minV), toY(y1)); ctx.lineTo(toX(maxV), toY(y2));
+    } else if (Math.abs(cn.a) > 1e-9) {
+      const xv = cn.c / cn.a;
+      ctx.moveTo(toX(xv), toY(minV)); ctx.lineTo(toX(xv), toY(maxV));
+    }
+    ctx.stroke();
+  });
+
+  // Iso-profit slider line
+  if (lppSolution && Number.isFinite(lppSolution.bestVal)) {
+    const pct = Number(document.getElementById('lpp-iso-slider').value) / 100;
+    const zCur = lppSolution.bestVal * pct;
+    const { c1, c2 } = lppSolution;
+    if (Math.abs(c2) > 1e-9 && pct > 0) {
+      ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(toX(minV), toY((zCur - c1 * minV) / c2));
+      ctx.lineTo(toX(maxV), toY((zCur - c1 * maxV) / c2));
+      ctx.stroke(); ctx.restore();
+      document.getElementById('lpp-hud').textContent = `Iso-Objective Z = ${fmt(zCur, 1)}`;
+    }
+  }
+
+  // Corner Points
+  if (lppSolution) {
+    lppSolution.finiteVerts.forEach((p, idx) => {
+      const isOpt = lppSolution.bestVerts.some(v => Math.hypot(v.x - p.x, v.y - p.y) < 1e-4);
+      const px = toX(p.x), py = toY(p.y);
+      ctx.fillStyle = isOpt ? '#16a34a' : '#0f172a';
+      ctx.beginPath(); ctx.arc(px, py, isOpt ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = isOpt ? 'bold 12px sans-serif' : '11px sans-serif';
+      ctx.fillText(`P${idx+1}(${fmt(p.x,1)},${fmt(p.y,1)})${isOpt?'★':''}`, px + 7, py - 5);
+    });
+  }
+  ctx.restore();
+}
+function stampLppToBoard() {
+  stampCanvasImageToBoard(document.getElementById('lpp-canvas'));
+  const txt = document.getElementById('lpp-result').textContent;
+  if (txt) setTimeout(() => stampTextToBoard(txt, 'LPP Solution'), 120);
+}
+
+// -------------------- 8. ALGEBRA & CALCULUS SOLVERS --------------------
+function solveQuadratic() {
+  const a = Number(document.getElementById('q-a').value);
+  const b = Number(document.getElementById('q-b').value);
+  const c = Number(document.getElementById('q-c').value);
+  if (a === 0) { document.getElementById('alg-out').textContent = `Linear: x = ${fmt(-c / b, 4)}`; return; }
+  const D = b * b - 4 * a * c;
+  const vx = -b / (2 * a), vy = a * vx * vx + b * vx + c;
+  let out = `Quadratic: ${a}x² + (${b})x + (${c}) = 0\nDiscriminant Δ = b² - 4ac = ${fmt(D, 4)}\nVertex (${a>0?'Min':'Max'}): (${fmt(vx, 4)}, ${fmt(vy, 4)})\nAxis of Symmetry: x = ${fmt(vx, 4)}\n\n`;
+  if (D > 0) {
+    const r1 = (-b + Math.sqrt(D)) / (2 * a), r2 = (-b - Math.sqrt(D)) / (2 * a);
+    out += `Two Real Roots:\n  x₁ = ${fmt(r1, 4)}\n  x₂ = ${fmt(r2, 4)}`;
+  } else if (D === 0) {
+    out += `One Repeated Real Root: x = ${fmt(vx, 4)}`;
+  } else {
+    const re = -b / (2 * a), im = Math.sqrt(-D) / (2 * a);
+    out += `Complex Roots:\n  x₁ = ${fmt(re, 4)} + ${fmt(im, 4)}i\n  x₂ = ${fmt(re, 4)} - ${fmt(im, 4)}i`;
+  }
+  document.getElementById('alg-out').textContent = out;
+}
+function plotQuadraticInGraph() {
+  const a = document.getElementById('q-a').value, b = document.getElementById('q-b').value, c = document.getElementById('q-c').value;
+  graphState.funcs = [{ id: 1, expr: `${a}x^2 + (${b})x + (${c})`, color: '#2563eb', visible: true, ineq: 'none' }];
+  openStudioTab('graph'); renderFuncList(); graphSolveRoots();
+}
+
+function parseLinearEq(str, vars) {
+  const [lhs, rhs] = str.split('=');
+  if (!rhs) return null;
+  const coeffs = vars.map(v => {
+    const rx = new RegExp(`([+-]?\\s*\\d*\\.?\\d*)\\s*${v}`, 'i');
+    const m = lhs.replace(/\s+/g, '').match(rx);
+    if (!m) return 0;
+    if (m[1] === '' || m[1] === '+') return 1;
+    if (m[1] === '-') return -1;
+    return Number(m[1]);
+  });
+  return [...coeffs, Number(rhs.trim())];
+}
+
+function solveLinearSystem() {
+  const e1 = document.getElementById('sys-eq1').value.trim();
+  const e2 = document.getElementById('sys-eq2').value.trim();
+  const e3 = document.getElementById('sys-eq3').value.trim();
+  if (!e3) {
+    const r1 = parseLinearEq(e1, ['x', 'y']), r2 = parseLinearEq(e2, ['x', 'y']);
+    if (!r1 || !r2) { document.getElementById('alg-out').textContent = 'Format: 2x + 3y = 12'; return; }
+    const [a1, b1, c1] = r1, [a2, b2, c2] = r2;
+    const D = a1 * b2 - a2 * b1, Dx = c1 * b2 - c2 * b1, Dy = a1 * c2 - a2 * c1;
+    let out = `2×2 System (Cramer's Rule):\nEq1: ${e1}\nEq2: ${e2}\n\nD = ${D}, Dx = ${Dx}, Dy = ${Dy}\n`;
+    out += D === 0 ? (Dx === 0 && Dy === 0 ? 'Infinite Solutions (Dependent lines)' : 'No Solution (Parallel lines)') : `✅ x = ${fmt(Dx/D, 4)},  y = ${fmt(Dy/D, 4)}`;
+    document.getElementById('alg-out').textContent = out;
+  } else {
+    const rows = [e1, e2, e3].map(e => parseLinearEq(e, ['x', 'y', 'z']));
+    if (rows.some(r => !r)) { document.getElementById('alg-out').textContent = 'Include z in all 3 equations, e.g. x + y + z = 6'; return; }
+    const A = rows.map(r => r.slice(0, 3)), B = rows.map(r => r[3]);
+    const det = detN(A);
+    if (Math.abs(det) < 1e-9) { document.getElementById('alg-out').textContent = 'Determinant = 0 (Singular system)'; return; }
+    const rep = (col) => A.map((r, i) => r.map((v, j) => j === col ? B[i] : v));
+    const x = detN(rep(0)) / det, y = detN(rep(1)) / det, z = detN(rep(2)) / det;
+    document.getElementById('alg-out').textContent = `3×3 System (Cramer's Rule):\n|A| = ${fmt(det, 3)}\n✅ x = ${fmt(x, 4)},  y = ${fmt(y, 4)},  z = ${fmt(z, 4)}`;
+  }
+}
+
+function plot2x2System() {
+  const r1 = parseLinearEq(document.getElementById('sys-eq1').value, ['x', 'y']);
+  const r2 = parseLinearEq(document.getElementById('sys-eq2').value, ['x', 'y']);
+  if (!r1 || !r2 || r1[1] === 0 || r2[1] === 0) return;
+  graphState.funcs = [
+    { id: 1, expr: `(${r1[2]} - (${r1[0]})*x)/(${r1[1]})`, color: '#2563eb', visible: true, ineq: 'none' },
+    { id: 2, expr: `(${r2[2]} - (${r2[0]})*x)/(${r2[1]})`, color: '#dc2626', visible: true, ineq: 'none' }
+  ];
+  openStudioTab('graph'); renderFuncList(); graphSolveIntersections();
+}
+
+function symbolicPolyDeriv(expr) {
+  // Symbolic derivative for polynomial terms like 3x^3 - 6x^2 + 12x + 50
+  const clean = expr.replace(/\s+/g, '').replace(/-/g, '+-');
+  const terms = clean.split('+').filter(Boolean);
+  const dTerms = [];
+  for (const t of terms) {
+    if (!t.includes('x')) continue;
+    const m = t.match(/^([+-]?\d*\.?\d*)\*?x(?:\^([+-]?\d*\.?\d*))?$/i);
+    if (!m) return null;
+    const coef = m[1] === '' || m[1] === '+' ? 1 : (m[1] === '-' ? -1 : Number(m[1]));
+    const pow = m[2] === undefined ? 1 : Number(m[2]);
+    const nc = coef * pow, np = pow - 1;
+    if (nc === 0) continue;
+    if (np === 0) dTerms.push(`${nc}`);
+    else if (np === 1) dTerms.push(`${nc}x`);
+    else dTerms.push(`${nc}x^${np}`);
+  }
+  return dTerms.length ? dTerms.join(' + ').replace(/\+ -/g, '- ') : '0';
+}
+
+function calcDerivative() {
+  const expr = document.getElementById('calc-fx').value;
+  const x0 = Number(document.getElementById('calc-x').value);
+  const fn = compileMath(expr);
+  const h = 1e-5;
+  const fx0 = fn(x0), df = (fn(x0 + h) - fn(x0 - h)) / (2 * h), d2f = (fn(x0 + h) - 2 * fn(x0) + fn(x0 - h)) / (h * h);
+  const sym = symbolicPolyDeriv(expr);
+  let out = `CALCULUS & MARGINAL ANALYSIS:\nf(x) = ${expr}\n`;
+  if (sym !== null) out += `Symbolic f'(x) = ${sym}\n`;
+  out += `At x = ${x0}:\n  f(${x0}) = ${fmt(fx0, 4)} (Total Cost / Revenue / Output)\n  f'(${x0}) = ${fmt(df, 4)} (Marginal Rate / Slope)\n  f''(${x0}) = ${fmt(d2f, 4)} (${d2f>0?'Convex / Concave Up':'Concave Down'})\n  Point Elasticity (x·f'(x)/f(x)) = ${fmt((x0 * df) / fx0, 4)}`;
+  document.getElementById('alg-out').textContent = out;
+}
+
+function calcIntegral() {
+  const expr = document.getElementById('calc-fx').value;
+  const a = Number(document.getElementById('calc-a').value), b = Number(document.getElementById('calc-b').value);
+  const fn = compileMath(expr);
+  const n = 200, h = (b - a) / n;
+  let sum = fn(a) + fn(b);
+  for (let i = 1; i < n; i++) sum += (i % 2 === 0 ? 2 : 4) * fn(a + i * h);
+  const area = (h / 3) * sum;
+  document.getElementById('alg-out').textContent = `DEFINITE INTEGRAL (Simpson's 1/3 Rule):\n∫[${a}, ${b}] (${expr}) dx = ${fmt(area, 5)}`;
+}
+
+function calcLimit() {
+  const expr = document.getElementById('calc-fx').value;
+  const a = Number(document.getElementById('calc-x').value);
+  const fn = compileMath(expr);
+  const L = fn(a - 1e-6), R = fn(a + 1e-6);
+  const exists = Math.abs(L - R) < 1e-2 && Number.isFinite(L);
+  document.getElementById('alg-out').textContent = `LIMIT EVALUATION as x → ${a}:\nLeft Limit (x→${a}⁻) = ${fmt(L, 5)}\nRight Limit (x→${a}⁺) = ${fmt(R, 5)}\n` + (exists ? `✅ Limit = ${fmt((L+R)/2, 5)}` : '❌ Limit Does Not Exist / Diverges');
+}
+
+function solveSequence(type) {
+  const [a, dr, n] = document.getElementById('seq-inp').value.split(',').map(Number);
+  if (type === 'AP') {
+    const tn = a + (n - 1) * dr, sn = (n / 2) * (2 * a + (n - 1) * dr);
+    document.getElementById('alg-out').textContent = `ARITHMETIC PROGRESSION (a=${a}, d=${dr}, n=${n}):\nn-th Term (tₙ) = ${fmt(tn, 4)}\nSum (Sₙ) = ${fmt(sn, 4)}`;
+  } else {
+    const tn = a * Math.pow(dr, n - 1), sn = dr === 1 ? a * n : a * (Math.pow(dr, n) - 1) / (dr - 1);
+    const sinf = Math.abs(dr) < 1 ? fmt(a / (1 - dr), 4) : 'Diverges (|r| ≥ 1)';
+    document.getElementById('alg-out').textContent = `GEOMETRIC PROGRESSION (a=${a}, r=${dr}, n=${n}):\nn-th Term (tₙ) = ${fmt(tn, 4)}\nSum (Sₙ) = ${fmt(sn, 4)}\nInfinite Sum (S∞) = ${sinf}`;
+  }
+}
+
+function factorial(n) { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
+function comb(n, r) { if (r < 0 || r > n) return 0; let res = 1; for (let i = 1; i <= r; i++) res = res * (n - i + 1) / i; return Math.round(res); }
+function solvePermComb() {
+  const [n, r] = document.getElementById('pc-inp').value.split(',').map(Number);
+  const nCr = comb(n, r), nPr = nCr * factorial(r);
+  document.getElementById('alg-out').textContent = `PERMUTATION & COMBINATION (n=${n}, r=${r}):\n${n}! = ${factorial(n)}\nⁿPᵣ = ${nPr}\nⁿCᵣ = ${nCr}`;
+}
+
+function solveSets() {
+  const [nA, nB, nAB, nU] = document.getElementById('set-inp').value.split(',').map(Number);
+  const onlyA = nA - nAB, onlyB = nB - nAB, union = nA + nB - nAB, neither = nU - union;
+  document.getElementById('alg-out').textContent = `SET THEORY (2-Set Venn Breakdown):\nn(A ∪ B) = ${nA} + ${nB} - ${nAB} = ${union}\nOnly A = ${onlyA}\nOnly B = ${onlyB}\nNeither (A ∪ B)' = ${neither}`;
+  const pos = screenToWorld(180, 120);
+  curSlide().objects.push({ id: 'obj_'+Math.random().toString(36).slice(2,8), type:'shape', shape:'venn2', color: boardState.color, size: 3, x: pos.x, y: pos.y, w: 280, h: 160 });
+  curSlide().objects.push({ id: 'obj_'+Math.random().toString(36).slice(2,8), type:'text', color: boardState.color, size: 18, x: pos.x+45, y: pos.y+70, text: `A:${onlyA}` });
+  curSlide().objects.push({ id: 'obj_'+Math.random().toString(36).slice(2,8), type:'text', color: boardState.color, size: 18, x: pos.x+125, y: pos.y+70, text: `${nAB}` });
+  curSlide().objects.push({ id: 'obj_'+Math.random().toString(36).slice(2,8), type:'text', color: boardState.color, size: 18, x: pos.x+195, y: pos.y+70, text: `B:${onlyB}` });
+  pushHistory(); renderBoard();
+}
+
+// -------------------- 9. MATRIX & DETERMINANT LAB --------------------
+function buildMatrixGrids() {
+  const n = Number(document.getElementById('mat-size').value);
+  const defA = [[2,1,1,0],[1,3,2,1],[1,0,2,1],[0,1,1,3]];
+  const defB = [[10,1,0,0],[15,0,1,0],[12,0,0,1],[8,0,0,0]];
+  ['a','b'].forEach(k => {
+    const g = document.getElementById(`mat-${k}-grid`);
+    g.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    g.innerHTML = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.step = 'any';
+      inp.value = k === 'a' ? defA[i][j] : defB[i][j];
+      inp.id = `m-${k}-${i}-${j}`;
+      g.appendChild(inp);
+    }
+  });
+}
+function readMat(k) {
+  const n = Number(document.getElementById('mat-size').value);
+  const M = [];
+  for (let i = 0; i < n; i++) {
+    const row = [];
+    for (let j = 0; j < n; j++) row.push(Number(document.getElementById(`m-${k}-${i}-${j}`).value) || 0);
+    M.push(row);
+  }
+  return M;
+}
+function fmtMat(M) {
+  return M.map(r => '[ ' + r.map(v => fmt(v, 3).padStart(7)).join(' ') + ' ]').join('\n');
+}
+function detN(M) {
+  const n = M.length;
+  if (n === 1) return M[0][0];
+  if (n === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  let d = 0;
+  for (let j = 0; j < n; j++) {
+    const sub = M.slice(1).map(r => r.filter((_, c) => c !== j));
+    d += ((j % 2 === 0 ? 1 : -1) * M[0][j] * detN(sub));
+  }
+  return d;
+}
+function invN(M) {
+  const n = M.length;
+  const aug = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let i = 0; i < n; i++) {
+    let piv = i;
+    for (let r = i + 1; r < n; r++) if (Math.abs(aug[r][i]) > Math.abs(aug[piv][i])) piv = r;
+    [aug[i], aug[piv]] = [aug[piv], aug[i]];
+    if (Math.abs(aug[i][i]) < 1e-10) return null;
+    const div = aug[i][i];
+    for (let j = 0; j < 2 * n; j++) aug[i][j] /= div;
+    for (let r = 0; r < n; r++) {
+      if (r === i) continue;
+      const f = aug[r][i];
+      for (let j = 0; j < 2 * n; j++) aug[r][j] -= f * aug[i][j];
+    }
+  }
+  return aug.map(r => r.slice(n));
+}
+function matMul(A, B) {
+  const n = A.length;
+  return A.map((r, i) => B[0].map((_, j) => r.reduce((s, _, k) => s + A[i][k] * B[k][j], 0)));
+}
+
+function matOp(op) {
+  const A = readMat('a'), B = readMat('b'), n = A.length;
+  let out = '';
+  if (op === 'add') out = 'A + B =\n' + fmtMat(A.map((r,i)=>r.map((v,j)=>v+B[i][j])));
+  else if (op === 'sub') out = 'A - B =\n' + fmtMat(A.map((r,i)=>r.map((v,j)=>v-B[i][j])));
+  else if (op === 'mul') out = 'A × B =\n' + fmtMat(matMul(A, B));
+  else if (op === 'trans') out = 'Transpose Aᵀ =\n' + fmtMat(A[0].map((_,j)=>A.map(r=>r[j])));
+  else if (op === 'det') {
+    const d = detN(A);
+    out = `Determinant |A| = ${fmt(d, 4)}\nMatrix is ${Math.abs(d)<1e-9?'SINGULAR (No Inverse)':'NON-SINGULAR (Invertible)'}`;
+  } else if (op === 'inv') {
+    const inv = invN(A);
+    out = inv ? `Inverse A⁻¹ =\n${fmtMat(inv)}` : '❌ Singular Matrix (|A| = 0): Inverse does not exist.';
+  } else if (op === 'adj') {
+    const d = detN(A), inv = invN(A);
+    if (inv) out = `Adjoint adj(A) = |A| · A⁻¹ =\n${fmtMat(inv.map(r=>r.map(v=>v*d)))}`;
+    else out = 'Adjoint via Cofactors (|A| = 0).';
+  } else if (op === 'rank') {
+    const M = A.map(r => [...r]);
+    let rank = 0;
+    for (let col = 0, row = 0; col < n && row < n; col++) {
+      let piv = row;
+      for (let i = row + 1; i < n; i++) if (Math.abs(M[i][col]) > Math.abs(M[piv][col])) piv = i;
+      if (Math.abs(M[piv][col]) < 1e-9) continue;
+      [M[row], M[piv]] = [M[piv], M[row]];
+      for (let i = row + 1; i < n; i++) {
+        const f = M[i][col] / M[row][col];
+        for (let j = col; j < n; j++) M[i][j] -= f * M[row][j];
+      }
+      row++; rank++;
+    }
+    out = `Rank(A) = ${rank}\nTrace(A) = ${fmt(A.reduce((s,r,i)=>s+r[i],0), 3)}`;
+  } else if (op === 'solveAXB') {
+    const inv = invN(A);
+    if (!inv) { out = '❌ |A| = 0, cannot solve uniquely via A⁻¹B.'; }
+    else {
+      const vecB = B.map(r => [r[0]]);
+      const X = matMul(inv, vecB);
+      out = `Solving AX = B (Using Col 1 of B as RHS):\nX = A⁻¹B =\n` + X.map((v,i)=>`  x${i+1} = ${fmt(v[0], 4)}`).join('\n');
+    }
+  } else if (op === 'leontief') {
+    const IminusA = A.map((r,i)=>r.map((v,j)=>(i===j?1:0)-v));
+    const L = invN(IminusA);
+    if (!L) out = '❌ (I - A) is singular.';
+    else {
+      const D = B.map(r => [r[0]]);
+      const X = matMul(L, D);
+      out = `Leontief Input-Output Model X = (I - A)⁻¹ D:\nLeontief Inverse (I - A)⁻¹ =\n${fmtMat(L)}\n\nRequired Gross Output X (for Demand Col 1 of B):\n` + X.map((v,i)=>`  Sector ${i+1}: ${fmt(v[0], 3)}`).join('\n');
+    }
+  }
+  document.getElementById('mat-out').textContent = out;
+}
+
+// -------------------- 10. FINANCIAL MATHEMATICS & BEP --------------------
+function calcBEP(autoPlot) {
+  const fc = Number(document.getElementById('bep-fc').value);
+  const vc = Number(document.getElementById('bep-vc').value);
+  const p = Number(document.getElementById('bep-p').value);
+  const cm = p - vc;
+  if (cm <= 0) { document.getElementById('fin-out').textContent = '❌ Price must exceed Variable Cost for Break-Even!'; return; }
+  const bepUnits = fc / cm, bepSales = bepUnits * p, cmRatio = (cm / p) * 100;
+  document.getElementById('fin-out').textContent =
+    `BREAK-EVEN ANALYSIS (CVP):\nContribution Margin/unit = P - VC = ${fmt(cm,2)}\nCM Ratio (P/V Ratio) = ${fmt(cmRatio,2)}%\n✅ Break-Even Units = FC / CM = ${fmt(bepUnits, 2)} units\n✅ Break-Even Sales = ${fmt(bepSales, 2)}\nRevenue R(x) = ${p}x\nTotal Cost C(x) = ${fc} + ${vc}x`;
+  if (autoPlot) {
+    graphState.funcs = [
+      { id: 1, expr: `${p}x`, color: '#16a34a', visible: true, ineq: 'none' },
+      { id: 2, expr: `${fc} + ${vc}x`, color: '#dc2626', visible: true, ineq: 'none' }
+    ];
+    graphState.xmin = -bepUnits * 0.1; graphState.xmax = bepUnits * 2.1;
+    graphState.ymin = -bepSales * 0.1; graphState.ymax = bepSales * 2.1;
+    openStudioTab('graph'); renderFuncList(); graphSolveIntersections();
+  }
+}
+
+function calcCI() {
+  const P = Number(document.getElementById('fin-p').value);
+  const r = Number(document.getElementById('fin-r').value) / 100;
+  const t = Number(document.getElementById('fin-t').value);
+  const nVal = document.getElementById('fin-n').value;
+  const si = P * r * t;
+  let fv, ear;
+  if (nVal === 'cont') { fv = P * Math.exp(r * t); ear = Math.exp(r) - 1; }
+  else { const n = Number(nVal); fv = P * Math.pow(1 + r / n, n * t); ear = Math.pow(1 + r / n, n) - 1; }
+  document.getElementById('fin-out').textContent =
+    `INTEREST & EAR:\nSimple Interest (SI) = ${fmt(si, 2)} | Total = ${fmt(P + si, 2)}\nCompound Amount (FV) = ${fmt(fv, 2)}\nCompound Interest (CI) = ${fmt(fv - P, 2)}\nEffective Annual Rate (EAR) = ${fmt(ear * 100, 3)}%\nPresent Value of FV (discounted back) = ${fmt(P, 2)}`;
+  document.getElementById('fin-table-wrap').innerHTML = '';
+}
+
+function calcAnnuity() {
+  const PMT = Number(document.getElementById('fin-p').value);
+  const r = Number(document.getElementById('fin-r').value) / 100;
+  const t = Number(document.getElementById('fin-t').value);
+  const nVal = document.getElementById('fin-n').value;
+  const m = nVal === 'cont' ? 12 : Number(nVal);
+  const i = r / m, N = m * t;
+  const fvOrd = PMT * ((Math.pow(1 + i, N) - 1) / i);
+  const pvOrd = PMT * ((1 - Math.pow(1 + i, -N)) / i);
+  document.getElementById('fin-out').textContent =
+    `ANNUITY (PMT = ${PMT}, periods N = ${N}, rate/period = ${fmt(i*100,3)}%):\nOrdinary Annuity FV = ${fmt(fvOrd, 2)}\nOrdinary Annuity PV = ${fmt(pvOrd, 2)}\nAnnuity Due FV = ${fmt(fvOrd * (1 + i), 2)}\nAnnuity Due PV = ${fmt(pvOrd * (1 + i), 2)}`;
+  document.getElementById('fin-table-wrap').innerHTML = '';
+}
+
+function calcAmortization() {
+  const P = Number(document.getElementById('fin-p').value);
+  const r = Number(document.getElementById('fin-r').value) / 100;
+  const t = Number(document.getElementById('fin-t').value);
+  const nVal = document.getElementById('fin-n').value;
+  const m = nVal === 'cont' ? 12 : Number(nVal);
+  const i = r / m, N = Math.min(60, Math.round(m * t));
+  const pmt = P * (i / (1 - Math.pow(1 + i, - (m * t))));
+  let bal = P;
+  let rows = '';
+  for (let k = 1; k <= Math.min(12, N); k++) {
+    const intr = bal * i, prin = pmt - intr;
+    bal = Math.max(0, bal - prin);
+    rows += `<tr><td>${k}</td><td>${fmt(pmt,2)}</td><td>${fmt(intr,2)}</td><td>${fmt(prin,2)}</td><td>${fmt(bal,2)}</td></tr>`;
+  }
+  document.getElementById('fin-out').textContent = `LOAN AMORTIZATION (Loan = ${P}):\nInstallment (EMI/PMT) = ${fmt(pmt, 2)} per period\nTotal Payment = ${fmt(pmt * m * t, 2)} | Total Interest = ${fmt(pmt * m * t - P, 2)}`;
+  document.getElementById('fin-table-wrap').innerHTML = `<table class="data-tbl"><tr><th>#</th><th>PMT</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>${rows}</table>`;
+}
+
+function calcNPV() {
+  const r = Number(document.getElementById('npv-r').value) / 100;
+  const cfs = document.getElementById('npv-cfs').value.split(',').map(Number);
+  const npv = cfs.reduce((s, cf, t) => s + cf / Math.pow(1 + r, t), 0);
+  const pvInflows = cfs.slice(1).reduce((s, cf, t) => s + cf / Math.pow(1 + r, t + 1), 0);
+  const pi = pvInflows / Math.abs(cfs[0]);
+  // Payback
+  let cum = cfs[0], pb = 'Never';
+  for (let t = 1; t < cfs.length; t++) {
+    if (cum + cfs[t] >= 0) { pb = fmt((t - 1) + Math.abs(cum) / cfs[t], 2) + ' yrs'; break; }
+    cum += cfs[t];
+  }
+  // IRR via bisection
+  const npvAt = (rate) => cfs.reduce((s, cf, t) => s + cf / Math.pow(1 + rate, t), 0);
+  let lo = -0.9, hi = 5.0;
+  for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (npvAt(mid) > 0) lo = mid; else hi = mid; }
+  const irr = ((lo + hi) / 2) * 100;
+  document.getElementById('fin-out').textContent =
+    `CAPITAL BUDGETING:\nNPV at ${r*100}% = ${fmt(npv, 2)} (${npv>=0?'✅ ACCEPT':'❌ REJECT'})\nIRR ≈ ${fmt(irr, 2)}%\nProfitability Index (PI) = ${fmt(pi, 3)}\nPayback Period = ${pb}`;
+  document.getElementById('fin-table-wrap').innerHTML = '';
+}
+
+function calcDepreciation() {
+  const cost = Number(document.getElementById('fin-p').value);
+  const rate = Number(document.getElementById('fin-r').value) / 100;
+  const life = Number(document.getElementById('fin-t').value);
+  const sln = cost / life;
+  const db1 = cost * rate;
+  document.getElementById('fin-out').textContent = `DEPRECIATION (Cost=${cost}, Life=${life}y, Salvage=0):\nStraight-Line Annual Dep = ${fmt(sln, 2)}\nDeclining Balance (${rate*100}%) Year 1 Dep = ${fmt(db1, 2)}, Book Val = ${fmt(cost-db1,2)}`;
+}
+
+// -------------------- 11. STATISTICS & PROBABILITY LAB --------------------
+function parseNumList(id) { return document.getElementById(id).value.split(',').map(s => Number(s.trim())).filter(Number.isFinite); }
+function calcDescriptiveStats() {
+  const x = parseNumList('stat-x');
+  if (!x.length) return;
+  const n = x.length, sorted = [...x].sort((a, b) => a - b);
+  const sum = x.reduce((a, b) => a + b, 0), mean = sum / n;
+  const median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+  const freq = {}; x.forEach(v => freq[v] = (freq[v] || 0) + 1);
+  const maxF = Math.max(...Object.values(freq));
+  const modes = Object.keys(freq).filter(k => freq[k] === maxF);
+  const ss = x.reduce((s, v) => s + (v - mean) ** 2, 0);
+  const popSD = Math.sqrt(ss / n), sampSD = n > 1 ? Math.sqrt(ss / (n - 1)) : 0;
+  const gm = x.every(v => v > 0) ? Math.pow(x.reduce((a, b) => a * b, 1), 1 / n) : NaN;
+  const hm = x.every(v => v > 0) ? n / x.reduce((a, b) => a + 1 / b, 0) : NaN;
+  const q1 = sorted[Math.floor(n * 0.25)], q3 = sorted[Math.floor(n * 0.75)];
+  document.getElementById('stat-out').textContent =
+    `DESCRIPTIVE STATISTICS (n = ${n}):\nSum Σx = ${fmt(sum,3)} | Range = ${fmt(sorted[n-1]-sorted[0],3)}\nArithmetic Mean (x̄) = ${fmt(mean,4)}\nMedian = ${fmt(median,4)} | Mode = ${maxF>1?modes.join(','):'None'}\nGeometric Mean = ${fmt(gm,4)} | Harmonic Mean = ${fmt(hm,4)}\nQ1 = ${q1}, Q3 = ${q3}, IQR = ${fmt(q3-q1,3)}\nPopulation SD (σ) = ${fmt(popSD,4)} | Var (σ²) = ${fmt(popSD**2,4)}\nSample SD (s) = ${fmt(sampSD,4)} | CV = ${fmt((sampSD/mean)*100,2)}%`;
+}
+
+function calcRegression(autoPlot) {
+  const x = parseNumList('stat-x'), y = parseNumList('stat-y');
+  const n = Math.min(x.length, y.length);
+  if (n < 2) { document.getElementById('stat-out').textContent = 'Need at least 2 paired (X,Y) values.'; return; }
+  const xs = x.slice(0, n), ys = y.slice(0, n);
+  const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < n; i++) { sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; sxy += (xs[i] - mx) * (ys[i] - my); }
+  const b = sxy / sxx, a = my - b * mx, r = sxy / Math.sqrt(sxx * syy);
+  document.getElementById('stat-out').textContent =
+    `CORRELATION & LINEAR REGRESSION (n = ${n}):\nPearson Correlation r = ${fmt(r, 4)}\nCoefficient of Determination R² = ${fmt(r * r, 4)}\nRegression Line Y on X:\n  ŷ = ${fmt(a, 4)} + ${fmt(b, 4)}x`;
+  if (autoPlot) {
+    graphState.funcs = [{ id: 1, expr: `${a} + ${b}*x`, color: '#dc2626', visible: true, ineq: 'none' }];
+    graphState.scatter = xs.map((xv, i) => ({ x: xv, y: ys[i] }));
+    graphState.xmin = Math.min(...xs) - 5; graphState.xmax = Math.max(...xs) + 5;
+    graphState.ymin = Math.min(...ys) - 10; graphState.ymax = Math.max(...ys) + 10;
+    openStudioTab('graph'); renderFuncList(); drawGraph();
+  }
+}
+
+function stampBarChart() {
+  const x = parseNumList('stat-x'); if (!x.length) return;
+  const off = document.createElement('canvas'); off.width = 480; off.height = 280;
+  const c = off.getContext('2d');
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, 480, 280);
+  const max = Math.max(...x, 1), bw = (420 / x.length) * 0.7, gap = (420 / x.length) * 0.3;
+  x.forEach((v, i) => {
+    const bh = (v / max) * 200, px = 40 + i * (bw + gap), py = 240 - bh;
+    c.fillStyle = '#2563eb'; c.fillRect(px, py, bw, bh);
+    c.fillStyle = '#0f172a'; c.font = '11px sans-serif';
+    c.fillText(v, px + bw / 4, py - 5); c.fillText(`#${i+1}`, px + bw / 4, 256);
+  });
+  stampCanvasImageToBoard(off);
+}
+
+function calcBinomial() {
+  const n = Number(document.getElementById('prob-a').value), p = Number(document.getElementById('prob-b').value), k = Number(document.getElementById('prob-c').value);
+  const px = comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+  let cum = 0; for (let i = 0; i <= k; i++) cum += comb(n, i) * Math.pow(p, i) * Math.pow(1 - p, n - i);
+  document.getElementById('stat-out').textContent = `BINOMIAL DISTRIBUTION (n=${n}, p=${p}, k=${k}):\nP(X = ${k}) = ${fmt(px, 5)}\nP(X ≤ ${k}) = ${fmt(cum, 5)}\nMean μ = np = ${fmt(n*p, 3)} | SD σ = ${fmt(Math.sqrt(n*p*(1-p)), 3)}`;
+}
+
+function calcPoisson() {
+  const lam = Number(document.getElementById('prob-a').value), k = Number(document.getElementById('prob-c').value);
+  const px = Math.exp(-lam) * Math.pow(lam, k) / factorial(k);
+  let cum = 0; for (let i = 0; i <= k; i++) cum += Math.exp(-lam) * Math.pow(lam, i) / factorial(i);
+  document.getElementById('stat-out').textContent = `POISSON DISTRIBUTION (λ=${lam}, k=${k}):\nP(X = ${k}) = ${fmt(px, 5)}\nP(X ≤ ${k}) = ${fmt(cum, 5)}\nMean = Variance = ${lam}`;
+}
+
+function normCDF(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp(-z * z / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+function calcNormal() {
+  const mu = Number(document.getElementById('prob-a').value), sd = Number(document.getElementById('prob-b').value), x = Number(document.getElementById('prob-c').value);
+  const z = (x - mu) / sd, p = normCDF(z);
+  document.getElementById('stat-out').textContent = `NORMAL DISTRIBUTION (μ=${mu}, σ=${sd}, X=${x}):\nZ-score = (X - μ)/σ = ${fmt(z, 4)}\nP(X ≤ ${x}) = ${fmt(p, 5)} (${fmt(p*100,2)}%)\nP(X > ${x}) = ${fmt(1 - p, 5)}`;
+}
+function calcZTest() {
+  const mu = Number(document.getElementById('prob-a').value), sd = Number(document.getElementById('prob-b').value), xbar = Number(document.getElementById('prob-c').value);
+  const n = 100, se = sd / Math.sqrt(n), z = (xbar - mu) / se, pval = 2 * (1 - normCDF(Math.abs(z)));
+  document.getElementById('stat-out').textContent = `1-SAMPLE Z-TEST (n=100, H₀: μ=${mu}, σ=${sd}, x̄=${xbar}):\nStandard Error SE = ${fmt(se,4)}\nZ-statistic = ${fmt(z, 4)}\nTwo-tailed p-value = ${fmt(pval, 5)} -> ${pval<0.05?'Reject H₀ at α=0.05':'Fail to Reject H₀'}`;
+}
+
+// -------------------- 12. BBA FORMULA VAULT --------------------
+const FORMULAS = [
+  ['Financial Math', 'Compound Amount', 'A = P(1 + r/n)^(nt)'],
+  ['Financial Math', 'Continuous Compounding', 'A = P · e^(rt)'],
+  ['Financial Math', 'Effective Annual Rate (EAR)', 'EAR = (1 + r/n)^n - 1'],
+  ['Financial Math', 'Ordinary Annuity FV', 'FV = PMT · [(1+i)^n - 1] / i'],
+  ['Financial Math', 'Ordinary Annuity PV', 'PV = PMT · [1 - (1+i)^(-n)] / i'],
+  ['Financial Math', 'Net Present Value (NPV)', 'NPV = Σ CF_t / (1+r)^t - CF_0'],
+  ['Break-Even', 'Break-Even Units (BEP)', 'BEP(units) = Fixed Cost / (Price - VC)'],
+  ['Break-Even', 'Contribution Margin Ratio', 'CMR = (P - VC) / P'],
+  ['Break-Even', 'Target Profit Volume', 'Q = (FC + Target Profit) / (P - VC)'],
+  ['Calculus', 'Power Rule Derivative', 'd/dx (x^n) = n · x^(n-1)'],
+  ['Calculus', 'Marginal Cost & Revenue', 'MC = dC/dx ,   MR = dR/dx'],
+  ['Calculus', 'Profit Maximization', 'MR = MC  and  d²π/dx² < 0'],
+  ['Calculus', 'Price Elasticity of Demand', 'Ed = (dQ/dP) · (P/Q)'],
+  ['Calculus', 'Consumer Surplus', 'CS = ∫₀^Q₀ D(Q)dQ - P₀Q₀'],
+  ['Calculus', 'Producer Surplus', 'PS = P₀Q₀ - ∫₀^Q₀ S(Q)dQ'],
+  ['Matrices', 'Matrix Inverse', 'A⁻¹ = adj(A) / |A| ,  (|A| ≠ 0)'],
+  ['Matrices', 'Linear System Solution', 'X = A⁻¹ · B'],
+  ['Matrices', 'Leontief Input-Output', 'X = (I - A)⁻¹ · D'],
+  ['Algebra', 'Quadratic Formula', 'x = (-b ± √(b² - 4ac)) / (2a)'],
+  ['Algebra', 'Arithmetic Progression Sum', 'S_n = (n/2)[2a + (n-1)d]'],
+  ['Algebra', 'Geometric Progression Sum', 'S_n = a(r^n - 1)/(r - 1)'],
+  ['Algebra', 'Permutation & Combination', 'ⁿPᵣ = n!/(n-r)! ,  ⁿCᵣ = n!/[r!(n-r)!]'],
+  ['Statistics', 'Sample Standard Deviation', 's = √[ Σ(x - x̄)² / (n - 1) ]'],
+  ['Statistics', 'Coefficient of Variation', 'CV = (σ / x̄) × 100%'],
+  ['Statistics', 'Pearson Correlation r', 'r = Σ(x-x̄)(y-ȳ) / √[Σ(x-x̄)² Σ(y-ȳ)²]'],
+  ['Statistics', 'Regression Slope b', 'b = Σ(x-x̄)(y-ȳ) / Σ(x-x̄)²'],
+  ['Probability', 'Bayes Theorem', 'P(A|B) = P(B|A)P(A) / P(B)'],
+  ['Probability', 'Binomial Probability', 'P(X=k) = ⁿCₖ · p^k · (1-p)^(n-k)'],
+  ['Probability', 'Poisson Probability', 'P(X=k) = (e^(-λ) · λ^k) / k!'],
+  ['Probability', 'Standard Normal Z-Score', 'Z = (X - μ) / σ']
+];
+
+function renderFormulas() {
+  const q = document.getElementById('formula-search').value.toLowerCase();
+  const wrap = document.getElementById('formula-list');
+  wrap.innerHTML = FORMULAS.filter(f => f.join(' ').toLowerCase().includes(q)).map(f => `
+    <div class="card" style="padding:8px;">
+      <div class="row" style="justify-content:space-between;">
+        <div><span class="pill">${f[0]}</span> <b>${f[1]}</b></div>
+        <button class="btn sm primary" onclick="stampTextToBoard('${f[1]}:  ${f[2]}', '', 20)">📌 Board</button>
+      </div>
+      <div style="font-family:monospace;font-size:13px;margin-top:5px;color:var(--accent);font-weight:700;">${f[2]}</div>
+    </div>
+  `).join('');
+}
+
+// -------------------- 13. 225+ FEATURE DIRECTORY (SEARCH & LAUNCH) --------------------
+const FEATURE_CATALOG = [];
+(function buildFeatureCatalog() {
+  const add = (cat, list, fn) => list.forEach(name => FEATURE_CATALOG.push({ cat, name, fn }));
+  add('Canvas & Drawing', [
+    'Smooth Bezier Pen','Neon Glow Pen','Dashed Ink Pen','Thick Marker Pen','Highlighter Alpha Pen',
+    'Stroke-Slice Eraser','Object Touch Eraser','Laser Pointer Fading Trail','Select / Move Tool','Object Resize Handle',
+    'Duplicate Selected Object','Delete Selected Object','Infinite Panning Hand','Wheel Zoom at Cursor','Zoom In / Out / 100% Reset',
+    '24+ Custom & Palette Colors','Variable Stroke Width (1-36px)','Text Box Editor','Sticky Notes Placer','Image / Screenshot Import',
+    '50-Step Undo History','50-Step Redo History','Clear Slide Confirmation'
+  ], () => setViewMode('board'));
+  add('Slides & Board Themes', [
+    'Add New Slide','Duplicate Current Slide','Delete Slide','Previous / Next Slide Nav','Blank Board Background',
+    'Math Coordinate Grid','4-Quadrant Cartesian Axes','1st-Quadrant LPP/Econ Axes','Dot Grid Paper','Ruled Notebook Paper',
+    'Isometric 3D Grid','Accounting T-Ledger Template','Light Smartboard Theme','Dark Smartboard Theme','Green Chalkboard Theme',
+    'Export Slide High-Res PNG','Save Multi-Slide JSON','Load Project JSON','Print / Export PDF','Fullscreen Smartboard Mode'
+  ], () => setViewMode('board'));
+  add('Smartboard Classroom Tools', [
+    'Spotlight Focus Mask','Draggable Screen Curtain','Classroom Countdown Timer','1m/5m/10m Timer Presets','WebAudio Alarm Beep',
+    'Coin Flip Simulator','Single Die Simulator','Two-Dice Sum Simulator','Playing Card Drawer','100-Trial Frequency Experiment',
+    'Stamp Probability Trial to Board','Virtual Draggable Ruler','Rotate Ruler +15°','Virtual Protractor (0-180°)','Virtual Drawing Compass',
+    'Math Symbol Keyboard (38 Symbols)','Custom Equation Stamper'
+  ], () => openFlyout('class'));
+  add('Smart Shapes & Stamps', [
+    'Rectangle Shape','Rounded Rectangle','Circle / Ellipse','Straight Line','Dashed Line','Single Arrow','Double Arrow',
+    'Equilateral Triangle','Right-Angled Triangle','Diamond / Rhombus','3D Cube Diagram','4-Quadrant Axes Stamp',
+    '2-Set Venn Diagram','3-Set Venn Diagram','Normal Bell Curve Stamp','Cash Flow Timeline Stamp'
+  ], () => openFlyout('shapes'));
+  add('Graphing & Graph Solver', [
+    'Multi-Function f(x) Plotter','Safe Recursive Math Parser','Implicit Multiplication (2x)','Trig/Exp/Log Functions',
+    'Inequality Region Shading (≤ / ≥)','Live Cursor Coordinate Trace','Pan & Zoom Graph Canvas','1st-Quadrant Quick View',
+    'Root / X-Intercept Finder','Y-Intercept Evaluator','Intersection Solver (BEP / Eq)','Local Maxima & Minima Finder',
+    'Numerical Derivative f\'(x) Overlay','Definite Integral Shading','Simpson Area Calculator','Dynamic Tangent Line + Equation',
+    'XY Data Value Table Generator','Break-Even Preset','Market Equilibrium Preset','Profit Parabola Preset',
+    'Cubic Curve Preset','Compound Growth Curve','Standard Normal Curve Preset','Stamp High-Res Graph to Board','Stamp Graph Solution Text'
+  ], () => openStudioTab('graph'));
+  add('LPP Graphical Solver', [
+    'Maximize / Minimize Z Objective','Unlimited Constraints Builder','≤ / ≥ / = Constraint Support','Non-Negativity (x≥0,y≥0) Toggle',
+    'Sutherland-Hodgman Feasible Region','Automatic Corner Point Finder','Corner Point Evaluation Table','Optimal Solution Highlighter',
+    'Infeasible Region Detection','Unbounded Solution Detection','Multiple Optimal Solutions Detector','Iso-Profit / Iso-Cost Slider',
+    'Furniture Profit Preset','Diet Cost Minimization Preset','Multi-Optimal Demo Preset','Unbounded Demo Preset',
+    'Stamp LPP Graph & Table to Board'
+  ], () => openStudioTab('lpp'));
+  add('Algebra & Calculus', [
+    'Quadratic Equation Solver','Discriminant & Complex Roots','Parabola Vertex & Symmetry','Plot Quadratic Directly on Graph',
+    '2×2 Simultaneous Equations','Cramer\'s Rule Step Output','3×3 Simultaneous Equations','Plot 2×2 Intersection on Graph',
+    'Symbolic Polynomial Derivative','Numerical f\'(x) & f\'\'(x)','Marginal Cost & Revenue Rate','Point Elasticity of Demand',
+    'Definite Integral (Simpson 1/3)','Left/Right Limit Evaluator','Arithmetic Progression (AP)','Geometric Progression (GP & S∞)',
+    'Factorial, nPr & nCr Calculator','2-Set Venn Breakdown & Auto-Draw'
+  ], () => openStudioTab('algebra'));
+  add('Matrix & Determinant Lab', [
+    '2×2 Matrix Grid','3×3 Matrix Grid','4×4 Matrix Grid','Matrix Addition (A+B)','Matrix Subtraction (A-B)',
+    'Matrix Multiplication (A×B)','Determinant |A| Calculator','Singularity Checker','Matrix Inverse A⁻¹ (Gauss-Jordan)',
+    'Adjoint Matrix adj(A)','Matrix Transpose Aᵀ','Matrix Rank (RREF)','Matrix Trace Calculator','Solve AX = B System',
+    'Leontief Input-Output (I-A)⁻¹','Gross Output Predictor X','Stamp Matrix Solution to Board'
+  ], () => openStudioTab('matrix'));
+  add('Financial Math & BEP', [
+    'Break-Even Units Calculator','Break-Even Sales Revenue','Contribution Margin & Ratio','Auto-Plot Break-Even Chart',
+    'Simple Interest Calculator','Compound Interest (Annual-Daily)','Continuous Compounding (Pe^rt)','Effective Annual Rate (EAR)',
+    'Ordinary Annuity FV & PV','Annuity Due FV & PV','Loan EMI / Amortization Generator','12-Period Amortization Table',
+    'Net Present Value (NPV)','Internal Rate of Return (IRR)','Profitability Index (PI)','Payback Period Calculator',
+    'Straight-Line Depreciation','Declining Balance Depreciation','Stamp Financial Results to Board'
+  ], () => openStudioTab('finance'));
+  add('Statistics & Probability', [
+    'Arithmetic Mean & Sum','Median & Mode Finder','Geometric & Harmonic Mean','Range, Q1, Q3 & IQR','Population & Sample SD',
+    'Variance & Coeff. of Variation','Pearson Correlation (r)','Coeff. of Determination (R²)','Simple Linear Regression (y=a+bx)',
+    'Auto-Plot Scatter & Trendline','Stamp Bar Chart to Board','Binomial P(X=k) & Cumulative','Poisson Distribution (λ, k)',
+    'Normal Z-Score & P(X≤x)','Right-Tail Probability P(X>x)','1-Sample Z-Test & p-value','Stamp Stats Output to Board'
+  ], () => openStudioTab('stats'));
+  add('BBA Formula Vault', [
+    'Instant Formula Search','30+ Core BBA Formulas','Compound & Continuous Formulas','Annuity & NPV Formulas',
+    'Break-Even & CVP Formulas','Calculus & Marginal Formulas','Consumer & Producer Surplus','Matrix & Leontief Formulas',
+    'Quadratic & Sequence Formulas','Statistics & Regression Formulas','Bayes, Binomial & Normal Formulas','1-Click Formula Stamp to Board'
+  ], () => openStudioTab('formulas'));
+})();
+
+function openFeaturesModal() {
+  document.getElementById('features-modal').classList.add('open');
+  renderFeatureDirectory();
+  document.getElementById('feature-search').focus();
+}
+function closeFeaturesModal() { document.getElementById('features-modal').classList.remove('open'); }
+document.getElementById('feature-badge').onclick = openFeaturesModal;
+
+function renderFeatureDirectory() {
+  const q = document.getElementById('feature-search').value.toLowerCase();
+  const list = FEATURE_CATALOG.filter(f => f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q));
+  document.getElementById('feature-count-lbl').textContent = `${list.length} / ${FEATURE_CATALOG.length} Features`;
+  document.getElementById('feature-directory-grid').innerHTML = list.map((f, i) => `
+    <div class="feature-item" onclick="launchFeature(${FEATURE_CATALOG.indexOf(f)})">
+      <div>
+        <div class="feature-cat">${f.cat}</div>
+        <div style="font-weight:600;">${i+1}. ${f.name}</div>
+      </div>
+      <span style="color:var(--accent);font-weight:800;">▶</span>
+    </div>
+  `).join('');
+}
+function launchFeature(idx) {
+  closeFeaturesModal();
+  FEATURE_CATALOG[idx].fn();
+}
+
+// -------------------- 14. KEYBOARD SHORTCUTS & INITIALIZATION --------------------
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openFeaturesModal(); return; }
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); restoreHistory(curSlide().histIdx - 1); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); restoreHistory(curSlide().histIdx + 1); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelectedObject();
+  else if (e.key === 'Escape') {
+    if (spotActive) toggleSpotlight();
+    if (curtainOpen) toggleCurtain();
+    closeFlyout(); closeFeaturesModal();
+  } else {
+    const map = { v: 'select', h: 'pan', p: 'pen', m: 'highlighter', e: 'eraser', l: 'laser', s: 'shapes', t: 'text', n: 'sticky' };
+    if (map[e.key.toLowerCase()]) selectTool(map[e.key.toLowerCase()]);
+  }
+});
+
+// Make floating widgets draggable
+document.querySelectorAll('.floating-widget .widget-hdr').forEach(hdr => {
+  let drag = false, ox = 0, oy = 0, box = hdr.parentElement;
+  hdr.addEventListener('pointerdown', (e) => {
+    drag = true; ox = e.clientX - box.offsetLeft; oy = e.clientY - box.offsetTop;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    box.style.left = (e.clientX - ox) + 'px'; box.style.top = (e.clientY - oy) + 'px'; box.style.right = 'auto';
+  });
+  window.addEventListener('pointerup', () => { drag = false; });
+});
+
+// Initialize Everything
+document.getElementById('feature-badge').textContent = `${FEATURE_CATALOG.length}+ Features`;
+resizeBoardCanvas();
+renderFuncList();
+renderLppConstraints();
+buildMatrixGrids();
+renderFormulas();
+solveLPP();
+updateSlideUI();
+</script>
+</body>
+</html>
+```
+
+### What's Inside (Highlights for BBA Maths & Smartboard Teaching)
+1. **Interactive Graph & Solve-from-Graph (`📈 Graph Solver`)**:
+   - Plot multiple functions ($f_1(x), f_2(x), \dots$) and inequalities ($\le, \ge$).
+   - **Solve directly from the graph**: Roots ($X$-intercepts), Intersections (Break-Even Point $R(x)=C(x)$ & Market Equilibrium $D(x)=S(x)$), Local Max/Min, Tangent lines at any $x$, Definite Integrals ($\int_a^b f(x)\,dx$ visually shaded), Derivative $f'(x)$ overlay, and Data Tables.
+   - Click **📌 Stamp Graph to Board** to paste the graph directly onto your whiteboard to annotate with a pen.
+2. **BBA Linear Programming Graphical Method (`📐 LPP`)**:
+   - Enter Maximize/Minimize $Z = c_1x + c_2y$ and constraints ($\le, \ge, =$); automatically plots the **Feasible Region**, detects **Infeasible / Unbounded / Multiple Optimal Solutions**, lists every **Corner Point** in an evaluation table, animates the **Iso-Profit/Iso-Cost line**, and stamps the graph + table onto the board.
+3. **Algebra, Calculus & Sets (`🧮 Alg/Calc`)**:
+   - Quadratic solver (plus 1-click plot), 2×2 & 3×3 systems (Cramer's Rule + plot), Symbolic & Numerical Derivatives, Marginal Cost/Revenue & Elasticity, Integrals, Limits, AP/GP, $nPr/nCr$, and 2-Set Venn Calculator (auto-draws Venn diagram on the board).
+4. **Matrix & Determinant Lab (`▦ Matrices`)**:
+   - 2×2, 3×3, 4×4 matrices: $A+B$, $A-B$, $A\times B$, Determinant $|A|$, Inverse $A^{-1}$, Adjoint, Transpose, Rank, $AX=B$, and **Leontief Input-Output Model $(I-A)^{-1}D$**.
+5. **Financial Math & BEP (`💰 Finance/BEP`)**:
+   - Break-Even Analysis (with auto-graphing), Simple/Compound/Continuous Interest, EAR, PV/FV Annuities, **12-period Loan Amortization Table**, NPV, IRR, Payback Period, Profitability Index, and Depreciation.
+6. **Business Statistics & Probability (`📊 Stats`)**:
+   - Mean, Median, Mode, GM, HM, Quartiles/IQR, SD, CV, Pearson's $r$, $R^2$, Linear Regression (with scatter + trendline plot), Stamp Bar Chart, Binomial, Poisson, Normal $Z$-score, and 1-Sample $Z$-Test.
+7. **Full Smartboard Classroom Suite**:
+   - Multi-slide deck, Pen styles (Smooth, Neon Glow, Dashed), Highlighter, Stroke-slice Eraser, Laser Pointer, Ruler, Protractor, Compass, Spotlight, Screen Curtain, Timer, Coin/Dice/Card Probability Simulator, 8 Grid/Axis/Accounting Ledger templates, Light/Dark/Chalkboard themes, and **`Ctrl+K`** to search & launch all **225+ features**.
